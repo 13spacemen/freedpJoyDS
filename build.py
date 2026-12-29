@@ -19,7 +19,7 @@ BIN = os.path.join(TOOLS, "devkitARM", "bin")
 LIBRARIES = os.path.join(ROOT, "third_party")
 SRC, ZLIB, TREMOR = os.path.join(ROOT, "src"), os.path.join(LIBRARIES, "zlib"), os.path.join(LIBRARIES, "tremor")
 
-TITLE = "edpJoyDS 0.7.1;edicpop@gmail.com;edicpop.blogspot.com"  # what the DS menu shows
+TITLE = "edpJoyDS 0.7.1;edicpop;edicpop.blogspot.com"  # what the DS menu shows
 
 INCLUDES = ["-I" + os.path.join(LIBRARIES, name, "include") for name in ("libnds", "dswifi", "libfat")]
 ARM9 = "-march=armv5te -mtune=arm946e-s -fomit-frame-pointer -ffast-math -mthumb -mthumb-interwork -DARM9 -w".split()
