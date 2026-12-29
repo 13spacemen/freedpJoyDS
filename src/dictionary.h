@@ -30,8 +30,8 @@ public:
       fg = 0x7ce0;
       bg = 0x77bd;
     }
-    __attribute__((noinline)) void loadIndex(const char *name, FILE **pf, uint size, int **pstarts, char **pbuf, uint n);
-    __attribute__((noinline)) void openDictionary(const char *name, FILE **f, int *size);
+    void loadIndex(const char *name, FILE **pf, uint size, int **pstarts, char **pbuf, uint n);
+    void openDictionary(const char *name, FILE **f, int *size);
     virtual void openAll();
     FILE *lexitronIndex, *thaiIndex, *cideIndex, *wordnetIndex, *thaiSoundIndex, *englishSoundIndex;  // the open index files, 0 if not there
     FILE *lexitron, *thai, *cide, *wordnet, *thaiSounds, *englishSounds;  // the texts
@@ -59,28 +59,27 @@ public:
     char *log;                 // what was found at the start, shown on the top screen
     bool found;
     bool exact;                // false: the key is shown after a "~"
-    NO_BODY inline void logCredits();
+    inline void logCredits();
     inline void readIndex(FILE *&f, char *&buf, uint size, int *&starts, uint n);
     inline void logNumber(const char *format, int n);
     inline void openZipped(const char *name, gzFile *f);
     inline void headLine2(char *all, char *one);
     inline void headLine(char *all, char *one);
     inline void unzipMeaning(void *&z);
-    __attribute__((always_inline)) inline void colourWordClasses(char *m, int length);
-    __attribute__((always_inline)) inline void colourSenses(char *s);
+    inline void colourWordClasses(char *m, int length);
+    inline void colourSenses(char *s);
     inline void colourNumbers(char *s);
-    __attribute__((noclone)) inline void lookLexitron(int longest);  // part of translateEnglish
+    inline void lookLexitron(int longest);  // part of translateEnglish
     inline void readLexitron(int res);
-    __attribute__((noinline)) void readEntry(int start, u16 len, char *buf);
-    __attribute__((noinline)) void listWords(char *prefix_, int *index, char *buf, int count);
-    __attribute__((noinline)) int longestWord(char *key, int *index_, char *buf, uint count_, const char *);
-    __attribute__((noinline)) void splitText(char *s, bool everyLetter);
-    __attribute__((noinline)) int findWord(char *key, int *index, char *buf, int count, char stem_);
+    void readEntry(int start, u16 len, char *buf);
+    void listWords(char *prefix_, int *index, char *buf, int count);
+    int longestWord(char *key, int *index_, char *buf, uint count_, const char *);
+    void splitText(char *s, bool everyLetter);
+    int findWord(char *key, int *index, char *buf, int count, char stem_);
     inline void readMeaning(DictEntry *where, FILE *file, int fileSize);
-    __attribute__((noinline, noclone)) void readMeaning_ool(DictEntry *where, FILE *file, int fileSize);   // the same, called
-    __attribute__((noinline)) int wordClassLength(char *s, u16 p);
+    int wordClassLength(char *s, u16 p);
     char *translateEnglish(char *word, int longest);
-    __attribute__((noinline)) char *translateWord(Label *label, char *word, int longest);
+    char *translateWord(Label *label, char *word, int longest);
     inline int firstEntry(char *key, int *index, char *buf, int pos);
     inline bool addEntry(int pos, char *buf);
     inline int searchEntry(char *key, int *index, char *buf, int count);
@@ -97,9 +96,8 @@ public:
     inline void findListed(char *key, int *index, char *buf, int count);
     inline char *thaiWordsLike(char *s);
     inline int findThai(char *key, int *index, char *buf, int count, bool stem);
-    __attribute__((always_inline)) inline void parse(int start, u16 len, char *buf);
+    inline void parse(int start, u16 len, char *buf);
     inline void colourTags(char *m, int length);
     inline void say_look(char *s, int from, int to);
-    inline void readShortEntry(uint pos, u16 len, char *buf);
     void parseEntry(int pos, char *buf);
 };

@@ -8,7 +8,7 @@ public:
     MainScreen();
     ~MainScreen() { saveSettings(); }
     virtual void goHome();
-    __attribute__((noinline)) virtual void openPage(u8 p);
+    virtual void openPage(u8 p);
     PageIcons *icons;
     IconBar *bar;
     AskBox *ask;

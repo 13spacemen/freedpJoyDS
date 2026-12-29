@@ -13,11 +13,11 @@ inline char *lookUpEnglish(Dictionary *d, Label *l, char *s, int stem)
 inline void ReaderPage::showMeaning(Label *list)
 {
   if (*list->picked) {
-    title->putText_ool(list->picked);
+    title->putText(list->picked);
     title->draw();
     char *w = list->picked;
-    if (*w < 0x7f) meaning->putText_ool(lookUpEnglish(dictionary, meaning, w, 0));
-    else meaning->putText_ool(dictionary->translateWord(meaning, w, 0));
+    if (*w < 0x7f) meaning->putText(lookUpEnglish(dictionary, meaning, w, 0));
+    else meaning->putText(dictionary->translateWord(meaning, w, 0));
     meaning->draw();
     if (gesture == 0) strcpy(word, dictionary->key);
     *list->picked = 0;
@@ -62,10 +62,10 @@ inline char *lookUpThai(Dictionary *d, Label *l, char *s)
     strncpy(d->key, s, 0x80);
     int res = d->longestWord(d->key, d->index[1], d->names[1], 0x7E6C, "");
     if (res >= 0) {
-      d->readMeaning_ool(&d->entry, d->thai, d->thaiSize);
+      d->readMeaning(&d->entry, d->thai, d->thaiSize);
       d->found = true;
     } else strncpy(d->text, "meaning not found", d->cap);
-  } else appendText_ool(d->text, d->cap, "lexitron not installed\n");
+  } else appendText(d->text, d->cap, "lexitron not installed\n");
   char *m = d->text;
   d->colourTags(m, strlen(m));
   return m;
@@ -75,12 +75,12 @@ inline char *wordTitle(Dictionary *d)
 {
   if (d->exact) {
     d->line[0] = 0;
-    appendText_ool(d->line, 0x100, d->key);
+    appendText(d->line, 0x100, d->key);
   }
   else {
     d->line[0] = '~';
     d->line[1] = 0;
-    appendText_ool(d->line, 0x100, d->key);
+    appendText(d->line, 0x100, d->key);
   }
   return d->line;
 }
@@ -88,7 +88,7 @@ inline char *wordTitle(Dictionary *d)
 inline void ReaderPage::lookUpSelection(Label *q, int keepPlace)
 {
   if (*q->text && (gesture == 4 || gesture == 5)) {
-    title->putText_ool(q->text);
+    title->putText(q->text);
     strncpy(selected, q->text, 0x200);
     title->draw();
   }
@@ -103,27 +103,27 @@ inline void ReaderPage::lookUpSelection(Label *q, int keepPlace)
     char *w;
     if (*q->line) w = lineWord;
     else w = word1;
-    title->putText_ool(w);
+    title->putText(w);
     title->draw();
     if (strcmp(lastWord, w) || !dictionary->exact) {
       strncpy(lastWord, w, 0x80);
       if (*w < 0x7f) {
         if (*q->text) {
-          meaning->putText_ool(lookUpEnglish(dictionary, meaning, selected, 0));
-          if (!dictionary->found) meaning->putText_ool(lookUpEnglish(dictionary, meaning, selected, 1));
+          meaning->putText(lookUpEnglish(dictionary, meaning, selected, 0));
+          if (!dictionary->found) meaning->putText(lookUpEnglish(dictionary, meaning, selected, 1));
         }
         else {
-          meaning->putText_ool(lookUpEnglish(dictionary, meaning, w, 0));
-          if (!dictionary->found) meaning->putText_ool(lookUpEnglish(dictionary, meaning, q->stem, 1));
+          meaning->putText(lookUpEnglish(dictionary, meaning, w, 0));
+          if (!dictionary->found) meaning->putText(lookUpEnglish(dictionary, meaning, q->stem, 1));
         }
       }
       else {
-        if (*q->text) meaning->putText_ool(dictionary->translateWord(meaning, w, 0));
-        else meaning->putText_ool(lookUpThai(dictionary, meaning, w));
+        if (*q->text) meaning->putText(dictionary->translateWord(meaning, w, 0));
+        else meaning->putText(lookUpThai(dictionary, meaning, w));
       }
       meaning->draw();
     }
-    title->putText_ool(wordTitle(dictionary));
+    title->putText(wordTitle(dictionary));
     title->draw();
     if (dictionary->found && gesture == 0) {
       phrases->words->addWord(dictionary->key);
@@ -138,7 +138,7 @@ inline void ReaderPage::lookUpSelection(Label *q, int keepPlace)
 // shows a word list in its label
 inline void WordList::showWordList()
 {
-  putText_ool(words->join());
+  putText(words->join());
   if (styled) {
     short n = textLen;
     styles->clear();
@@ -175,7 +175,7 @@ inline char *Dictionary::englishInto(Label *l, char *s)
 inline void Dictionary::previousDictionary() { if (mode > 0) mode--; else mode = 3; }
 inline void Dictionary::nextDictionary() { if (mode < 3) mode++; else mode = 0; }
 // yes or no under the pen
-__attribute__((noclone)) inline bool touched(AskBox *q) { return q->visible && gesture != -1; }
+inline bool touched(AskBox *q) { return q->visible && gesture != -1; }
 inline void AskBox::takeTouch()
 {
   if (touched(this)) {
@@ -184,7 +184,7 @@ inline void AskBox::takeTouch()
     gesture = -1;
   }
 }
-inline void AskBox::askFileName(char *s) { name[0] = 0; appendText_ool(name, 0x80, s); }
+inline void AskBox::askFileName(char *s) { name[0] = 0; appendText(name, 0x80, s); }
 // the file browser's input: a directory opened, a file asked for
 inline bool live(FileBrowser *q) { return q->visible && gesture != -1; }
 inline void FileBrowser::browseTo(char *open, char *q)
@@ -193,12 +193,12 @@ inline void FileBrowser::browseTo(char *open, char *q)
   directoryList->handleTouch();
   if (*directoryList->picked) {
     if (!strcmp(directoryList->picked, "..")) {
-      splitPath_ool(this);
+      splitPath(this);
       wentUp = true;
     }
     else {
-      appendText_ool(directory, 0x100, directoryList->picked);
-      appendText_ool(directory, 0x100, "/");
+      appendText(directory, 0x100, directoryList->picked);
+      appendText(directory, 0x100, "/");
     }
     *directoryList->picked = 0;
     listDirectory();
@@ -220,8 +220,8 @@ inline void FileBrowser::browseTo(char *open, char *q)
     if (*fileName) {
       *fileList->picked = 0;
       strncpy(question, open, 0x100);
-      appendText_ool(question, 0x100, fileName);
-      appendText_ool(question, 0x100, q);
+      appendText(question, 0x100, fileName);
+      appendText(question, 0x100, q);
       touchHeld = false;
       *path = 0;
       ask->setText(question);
@@ -233,7 +233,7 @@ inline void FileBrowser::browseTo(char *open, char *q)
   if (ask->answer == 1) {
     strncpy(path, directory, 0x100);
     strncpy(settings.file, ask->name, 0x100);
-    appendText_ool(path, 0x100, ask->name);
+    appendText(path, 0x100, ask->name);
     strncpy(fileName, ask->name, 0x100);
   }
   if (ask->answer != -1) {
@@ -248,14 +248,14 @@ inline void pickedLine(ReaderPage *p)
 {
   if (strcmp(p->lastWord, p->word)) {
     strncpy(p->lastWord, p->word, 0x80);
-    p->meaning->putText_ool(dictionary->englishInto(p->meaning, p->word));
+    p->meaning->putText(dictionary->englishInto(p->meaning, p->word));
     p->meaning->draw();
     if (dictionary->found) {
       p->phrases->words->addWord(dictionary->key);
       memcpy(&settings.phrases, p->phrases->words->store, sizeof(StringStore));
     }
   }
-  p->title->putText_ool(dictionary->key);
+  p->title->putText(dictionary->key);
   p->title->draw();
 }
 // the browser and what it asked for: the text opened, the messages shown
@@ -268,19 +268,19 @@ inline void ReaderPage::handlePage()
 
   browser->browseTo("open ", " ?");
   if (*browser->path) {
-    browser->setVisible_ool(false);
+    browser->setVisible(false);
     view->openText(browser->path, placeOf(browser->fileName));
     *browser->path = 0;
     if (openAtStart) {
       openAtStart = false;
-      fileName->putText_ool(settings.file);
+      fileName->putText(settings.file);
     }
-    else fileName->putText_ool(browser->fileName);
+    else fileName->putText(browser->fileName);
     fileName->draw();
     view->show(true);
   }
   if (*listText(browser)) {
-    fileName->putText_ool(listText(browser));
+    fileName->putText(listText(browser));
     fileName->draw();
     browser->clear();
   }
@@ -294,9 +294,9 @@ inline void ReaderPage::handlePage()
     words->hide();
     passedTitle->hide();
     if (!showsDictionary && !showsHistory) {
-      hideTextView_ool(view);
+      hideTextView(view);
       view->isOpen = false;
-      browser->setVisible_ool(true);
+      browser->setVisible(true);
     }
     else {
       showsDictionary = false;
@@ -306,29 +306,29 @@ inline void ReaderPage::handlePage()
         view->redraw();
       }
       else {
-        browser->setVisible_ool(true);
+        browser->setVisible(true);
         browser->redraw();
       }
     }
   }
   else if (icon == 2) {
     strncpy(word, word1, 0x80);
-    appendText_ool(word, 0x80, " ");
-    appendText_ool(word, 0x80, word2);
+    appendText(word, 0x80, " ");
+    appendText(word, 0x80, word2);
     pickedLine(this);
   }
   else if (icon == 3) {
     strncpy(word, word1, 0x80);
-    appendText_ool(word, 0x80, " ");
-    appendText_ool(word, 0x80, word3);
+    appendText(word, 0x80, " ");
+    appendText(word, 0x80, word3);
     pickedLine(this);
   }
   else if (icon == 4) {
     strncpy(word, word1, 0x80);
-    appendText_ool(word, 0x80, " ");
-    appendText_ool(word, 0x80, word2);
-    appendText_ool(word, 0x80, " ");
-    appendText_ool(word, 0x80, word3);
+    appendText(word, 0x80, " ");
+    appendText(word, 0x80, word2);
+    appendText(word, 0x80, " ");
+    appendText(word, 0x80, word3);
     pickedLine(this);
   }
   else if (icon == 5) {
@@ -341,16 +341,16 @@ inline void ReaderPage::handlePage()
   }
   else if (icon == 6) {
     showsHistory = true;
-    hideTextView_ool(view);
-    browser->setVisible_ool(false);
+    hideTextView(view);
+    browser->setVisible(false);
     passedText->hide();
-    passedTitle->show_ool();
-    passedTitle->putText_ool("eTXT            eDIC");
+    passedTitle->show();
+    passedTitle->putText("eTXT            eDIC");
     passedTitle->draw();
-    phrases->show_ool();
+    phrases->show();
     phrases->showWordList();
     memcpy(words->words->store, &settings.words, sizeof(StringStore));
-    words->show_ool();
+    words->show();
     words->showWordList();
   }
 
@@ -360,13 +360,13 @@ inline void ReaderPage::handlePage()
   else if (icon == 1) {
     dictionary->previousDictionary();
     settings.dictMode = dictionary->mode;
-    if (*word1 < 0x7f) meaning->putText_ool(dictionary->englishInto(meaning, title->buf));
+    if (*word1 < 0x7f) meaning->putText(dictionary->englishInto(meaning, title->buf));
     meaning->draw();
   }
   else if (icon == 2) {
     dictionary->nextDictionary();
     settings.dictMode = dictionary->mode;
-    if (*word1 < 0x7f) meaning->putText_ool(dictionary->englishInto(meaning, title->buf));
+    if (*word1 < 0x7f) meaning->putText(dictionary->englishInto(meaning, title->buf));
     meaning->draw();
   }
   else if (icon == 3) meaning->scrollBack();
@@ -375,23 +375,23 @@ inline void ReaderPage::handlePage()
   if (readBar->visible) readBar->tapIcons();
   icon = readBar->take();
   if (icon == 0) {
-    meaning->putText_ool("");
+    meaning->putText("");
     meaning->draw();
-    title->putText_ool("starting voice ...");
+    title->putText("starting voice ...");
     title->draw();
     if (showsDictionary) passedText->readWordsAloud(title);
     else view->readWordsAloud(title);
-    title->putText_ool("stop ...");
+    title->putText("stop ...");
     title->draw();
   }
   else if (icon == 1) {
-    meaning->putText_ool("");
+    meaning->putText("");
     meaning->draw();
-    title->putText_ool("starting voice ...");
+    title->putText("starting voice ...");
     title->draw();
     if (showsDictionary) passedText->readAloud(title);
     else view->readAloud(title);
-    title->putText_ool("stop ...");
+    title->putText("stop ...");
     title->draw();
   }
 
@@ -413,7 +413,7 @@ inline char *Dictionary::thaiInto(Label *l, char *s)
 inline void KeyPad::clearField()
 {
   if (field) {
-    field->putText_ool("");
+    field->putText("");
     field->insertChar(last);
   }
 }
@@ -431,8 +431,8 @@ inline bool Dictionary::addListed(int pos, char *buf)
 {
   parseEntry(pos, buf);
   if (strlen(joined) + strlen(entry.word) + 1 >= cap) return false;
-  appendText_ool(joined, cap, entry.word);
-  appendText_ool(joined, cap, "\n");
+  appendText(joined, cap, entry.word);
+  appendText(joined, cap, "\n");
   return true;
 }
 inline void Dictionary::listFrom(char *key, int *index, char *buf, int count, int j)
@@ -481,10 +481,10 @@ inline void DictionaryPage::handlePage()
 
   history->handleTouch();
   if (*history->picked) {
-    input->putText_ool(history->picked);
+    input->putText(history->picked);
     input->draw();
-    if (*history->picked < 0x7f) meaning->putText_ool(dictionary->englishInto(meaning, history->picked));
-    else meaning->putText_ool(dictionary->thaiInto(meaning, history->picked));
+    if (*history->picked < 0x7f) meaning->putText(dictionary->englishInto(meaning, history->picked));
+    else meaning->putText(dictionary->thaiInto(meaning, history->picked));
     meaning->draw();
     if (gesture == 0) strncpy(lastPicked, history->picked, 0x100);
     *history->picked = 0;
@@ -495,10 +495,10 @@ inline void DictionaryPage::handlePage()
     if (gesture == 0) strncpy(lastPicked, matches->picked, 0x100);
     if (strcmp(matches->picked, lastWord)) {
       strncpy(lastWord, matches->picked, 0x100);
-      input->putText_ool(matches->picked);
+      input->putText(matches->picked);
       input->draw();
-      if (*matches->picked < 0x7f) meaning->putText_ool(dictionary->englishInto(meaning, matches->picked));
-      else meaning->putText_ool(dictionary->thaiInto(meaning, matches->picked));
+      if (*matches->picked < 0x7f) meaning->putText(dictionary->englishInto(meaning, matches->picked));
+      else meaning->putText(dictionary->thaiInto(meaning, matches->picked));
       meaning->draw();
       *matches->picked = 0;
     }
@@ -516,7 +516,7 @@ inline void DictionaryPage::handlePage()
     dictionary->previousDictionary();
     settings.dictMode = dictionary->mode;
     if (!keys->page2) {
-      meaning->putText_ool(dictionary->englishInto(meaning, input->buf));
+      meaning->putText(dictionary->englishInto(meaning, input->buf));
       meaning->draw();
     }
   }
@@ -524,7 +524,7 @@ inline void DictionaryPage::handlePage()
     dictionary->nextDictionary();
     settings.dictMode = dictionary->mode;
     if (!keys->page2) {
-      meaning->putText_ool(dictionary->englishInto(meaning, input->buf));
+      meaning->putText(dictionary->englishInto(meaning, input->buf));
       meaning->draw();
     }
   }
@@ -543,8 +543,8 @@ inline void DictionaryPage::handlePage()
   key = keys->take();
   if (enterWord()) {
     strncpy(lastWord, input->buf, 0x100);
-    if (*(u8 *)&keys->page2 == 0) meaning->putText_ool(dictionary->englishInto(meaning, input->buf));
-      else if (*(u8 *)&keys->page2 == 1) meaning->putText_ool(dictionary->thaiInto(meaning, input->buf));
+    if (!keys->page2) meaning->putText(dictionary->englishInto(meaning, input->buf));
+      else if (keys->page2) meaning->putText(dictionary->thaiInto(meaning, input->buf));
       if (dictionary->found) {
         startAnew = true;
         history->words->addWord(dictionary->key);
@@ -558,12 +558,12 @@ inline void DictionaryPage::handlePage()
       keys->clearField();
       startAnew = false;
     }
-    if (*(u8 *)&keys->page2 == 0) {
-      matches->putText_ool(dictionary->wordsLike(input->buf));
+    if (!keys->page2) {
+      matches->putText(dictionary->wordsLike(input->buf));
       matches->colourLines();
     }
-    else if (*(u8 *)&keys->page2 == 1) {
-      matches->putText_ool(dictionary->thaiWordsLike(input->buf));
+    else if (keys->page2) {
+      matches->putText(dictionary->thaiWordsLike(input->buf));
       matches->colourLines();
     }
   }

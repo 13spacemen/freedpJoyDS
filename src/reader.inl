@@ -31,7 +31,7 @@ inline void FileBrowser::redraw()
     fileList->colourLines();
   }
 }
-ROM_BODY inline void FileBrowser::setVisible(bool v)
+inline void FileBrowser::setVisible(bool v)
 {
   visible = v;
   setLabelVisible(directoryList, v);
@@ -79,8 +79,8 @@ inline void IconBar::setVisible(bool v)
   if (v) drawIcons(); else eraseBox();
 }
 inline void FileBrowser::clear() { *message = 0; *error = 0; }
-inline void FileBrowser::setPath(char *s) {  *path = 0; appendText_ool(path, 0x100, s); }
-inline void FileBrowser::setName(char *s) {  *fileName = 0; appendText_ool(fileName, 0x100, s); }
+inline void FileBrowser::setPath(char *s) {  *path = 0; appendText(path, 0x100, s); }
+inline void FileBrowser::setName(char *s) {  *fileName = 0; appendText(fileName, 0x100, s); }
 inline void TextView::show(bool v)
 {
   setLabelVisible(this, v);
@@ -133,8 +133,8 @@ inline void ReaderPage::showContents(bool v)
   if (openLast && settings.file[0] && !showsDictionary) {
     openLast = false;
     *selected = 0;
-    appendText_ool(selected, 0x100, settings.dir);
-    appendText_ool(selected, 0x100, settings.file);
+    appendText(selected, 0x100, settings.dir);
+    appendText(selected, 0x100, settings.file);
     browser->clear();
     browser->setPath(selected);
     browser->setName(settings.file);
@@ -143,10 +143,10 @@ inline void ReaderPage::showContents(bool v)
     openAtStart = true;
   }
   if (showsDictionary) {
-    hideTextView_ool(view);
+    hideTextView(view);
     browser->setVisible(false);
     phrases->hide(); words->hide();
-    passedText->show_ool(); passedTitle->show_ool();
+    passedText->show(); passedTitle->show();
   }
   else {
     passedText->hide();
@@ -199,10 +199,10 @@ inline void DictionaryPage::redraw()
 }
 inline void WordList::refill()
 {
-  putText_ool(words->join());
+  putText(words->join());
   colourLines();
 }
-// shows the dictionary page (STAND-IN)
+// shows the dictionary page
 void DictionaryPage::showPage()
 {
   visible = true;
@@ -217,7 +217,6 @@ void DictionaryPage::showPage()
   menu->show();
   upperBar->show();
   lowerBar->show();
-  if (gone_) ((MainScreen *)this)->showStartPage();   // STAND-IN: never called, but GCC orders the functions by it
   if (visible) redraw();
 }
 

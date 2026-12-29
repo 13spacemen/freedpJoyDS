@@ -3,14 +3,14 @@
 // the line above a dictionary's text; it also names the dictionaries beside it
 inline void Dictionary::headLine(char *all, char *one)
 {
-  if (mode == 0) { if (*all) appendText_ool(html, cap, all); }
-  else { if (*one) if (*one != '\n') appendText_ool(html, cap, one); }
+  if (mode == 0) { if (*all) appendText(html, cap, all); }
+  else { if (*one) if (*one != '\n') appendText(html, cap, one); }
 }
 // the same for the other two
 inline void Dictionary::headLine2(char *all, char *one)
 {
-  if (mode == 0) { if (*all) appendText_ool(html, cap, all); }
-  else { if ((int)strlen(one) > 0) if (*one != '\n') appendText_ool(html, cap, one); }
+  if (mode == 0) { if (*all) appendText(html, cap, all); }
+  else { if ((int)strlen(one) > 0) if (*one != '\n') appendText(html, cap, one); }
 }
 inline void Dictionary::unzipMeaning(void *&z)
 {
@@ -23,7 +23,7 @@ inline void Dictionary::unzipMeaning(void *&z)
     got = n;
     gzread(z, raw, got);
     raw[got] = 0;
-    appendText_ool(text, cap, raw);
+    appendText(text, cap, raw);
   }
 }
 // the word classes (N. VT. ..)
@@ -89,7 +89,7 @@ inline void Dictionary::readLexitron(int res)
   else {
     found = true;
     stem = false;
-    readMeaning_ool(&entry, lexitron, lexitronSize);
+    readMeaning(&entry, lexitron, lexitronSize);
   }
 }
 // the first dictionary is a method of its own (found by flips.py --kinds method); the other two, written the same way, fit worse
@@ -110,11 +110,11 @@ inline void Dictionary::lookLexitron(int longest)
       headLine("<-cide=====All==========lexi->\n", "<-all======LEXITRON====wordn->\n");
       to = strlen(html) - 1;
       if (out) out->addStyle(from, to, fg, bg, false);
-      appendText_ool(html, cap, text);
-      appendText_ool(html, cap, "\n\n");
+      appendText(html, cap, text);
+      appendText(html, cap, "\n\n");
       if (out) colourWordClasses(html, strlen(html));
     }
-    else appendText_ool(html, cap, "lexitron not installed\n");
+    else appendText(html, cap, "lexitron not installed\n");
   }
 }
 // translates an English word with the dictionaries that are switched on
@@ -139,21 +139,21 @@ inline char *Dictionary::translateEnglish(char *word, int longest)
       if (res >= 0) {
         found = true;
         stem = false;
-        if (wordnet) readMeaning_ool(&entry, wordnet, wordnetSize);
+        if (wordnet) readMeaning(&entry, wordnet, wordnetSize);
         else if (wordnetZ) unzipMeaning(wordnetZ);
       }
-      else appendText_ool(text, cap, "meaning not found");
+      else appendText(text, cap, "meaning not found");
       from = strlen(html);
       headLine2("===========WORDNET============\n", "<-lex======WORDNET======cide->\n");
       to = strlen(html) - 1;
       if (out) out->addStyle(from, to, fg, bg, false);
-      appendText_ool(text, cap, "\n\n");
+      appendText(text, cap, "\n\n");
       if (out) colourSenses(text);
-      appendText_ool(html, cap, text);
+      appendText(html, cap, text);
     }
     else {
-      appendText_ool(html, cap, "===========WORDNET============\n");
-      appendText_ool(html, cap, "WORDNET not installed\n");
+      appendText(html, cap, "===========WORDNET============\n");
+      appendText(html, cap, "WORDNET not installed\n");
     }
   }
   if (mode == 0 || mode == 3) {
@@ -168,21 +168,21 @@ inline char *Dictionary::translateEnglish(char *word, int longest)
       if (res >= 0) {
         found = true;
         stem = false;
-        if (cide) readMeaning_ool(&entry, cide, cideSize);
+        if (cide) readMeaning(&entry, cide, cideSize);
         else if (cideZ) unzipMeaning(cideZ);
       }
-      else appendText_ool(text, cap, "meaning not found");
+      else appendText(text, cap, "meaning not found");
       from = strlen(html);
       headLine2("===========CIDE===============\n", "<-wordn====CIDE==========all->\n");
       to = strlen(html) - 1;
       Label *l = out;
       if (l) l->addStyle(from, to, fg, bg, false);
       if (l) colourNumbers(text);
-      appendText_ool(html, cap, text);
+      appendText(html, cap, text);
     }
     else {
-      appendText_ool(html, cap, "===========CIDE===============\n");
-      appendText_ool(html, cap, "CIDE not installed\n");
+      appendText(html, cap, "===========CIDE===============\n");
+      appendText(html, cap, "CIDE not installed\n");
     }
   }
   return html;
@@ -221,13 +221,12 @@ uint anyInput(void)
   return any;
 }
 
-extern "C" char *copyKey(char *, const char *, unsigned) __asm__("strncpy");
 // one lookup: with `stem` the word's ending is taken off first. Here it is always off
 inline int Dictionary::findThai(char *key, int *index, char *buf, int count, bool stem)
 {
   char word[0x80];
   bool s = false, d = false, es = false, ed = false, ies = false, ied = false, ing = false, inge = false, ion = false, ione = false, er = false, or_ = false, bang = false, dot = false;
-  copyKey(word, key, 0x80);
+  strncpy(word, key, 0x80);
   int lo, mid, hi, res;
   bool again;
     if (stem) {
@@ -280,7 +279,7 @@ inline char *Dictionary::translateWord(Label *label, char *word, int longest)
       readMeaning(&entry, thai, thaiSize);
       found = true;
     } else strncpy(text, "meaning not found", cap);
-  } else appendText_ool(text, cap, "lexitron not installed\n");
+  } else appendText(text, cap, "lexitron not installed\n");
   char *m = text;
   u16 n = strlen(m);
   for (u16 k = 0; k < n; ) {

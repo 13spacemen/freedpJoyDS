@@ -7,7 +7,7 @@
 #include "network.h"
 class JoypadPage : public Widget {
 public:
-    ROM_BODY JoypadPage(u8 x0, u8 x1, u8 y0, u8 y1);
+    JoypadPage(u8 x0, u8 x1, u8 y0, u8 y1);
     IconBar *menu;             // back, connect, disconnect, rate + and -, invert, circle pad to keys
     IconBar *mouse;            // the mouse buttons, its speeds, START/SELECT keys
     IconBar *cpad, *cstick;
@@ -69,31 +69,31 @@ public:
     bool unusedC, unusedD, unusedE, unusedF;  // only cleared
 
     // the intervals from the rate setting
-    __attribute__((noinline)) void applyRate();
+    void applyRate();
     void showSettings();
-    NO_BODY inline void showUrl();
+    inline void showUrl();
     inline void showRecorders(bool v);   // the recorders' buttons and states
-    __attribute__((noinline)) void showControls();
-    __attribute__((noinline, noclone)) void setJoypadVisible(bool v);
-    __attribute__((noinline)) void handleRecorder(int k);
+    void showControls();
+    void setJoypadVisible(bool v);
+    void handleRecorder(int k);
 
     // sends the circle pad
-    __attribute__((noinline)) void sendStick1(short x, short y, bool l, bool r);
+    void sendStick1(short x, short y, bool l, bool r);
 
     // sends the c-stick
-    __attribute__((noinline)) void sendStick2(short x, short y);
+    void sendStick2(short x, short y);
 
     // sends neutral input ('a' with no buttons, both sticks centred, 'd'), blinks
     // the activity label, and shows the wifi status with ip and mac
-    __attribute__((noinline)) void sendNeutral();
-    __attribute__((noinline)) void connectServer(const char *);
-    __attribute__((noinline)) void sendMouse(short x, short y, int left);
-    __attribute__((noinline)) void sendInput();
+    void sendNeutral();
+    void connectServer(const char *);
+    void sendMouse(short x, short y, int left);
+    void sendInput();
     void handleJoypad();
     inline void releaseButtons();
     inline void saveAndShow();
     inline void tapMouseBar(u8 speed);
-    __attribute__((always_inline)) inline void useServer(int slot, char *name);
-    __attribute__((always_inline)) inline void answerQuestion();
+    inline void useServer(int slot, char *name);
+    inline void answerQuestion();
     void hide();
 };

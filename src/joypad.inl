@@ -18,11 +18,11 @@ inline void JoypadPage::applyRate()
 inline void JoypadPage::showSettings()
 {
 
-  if (settings.rate == 5) log->putText_ool("respons[5 ] 1:60 very high");
-  else if (settings.rate == 4) log->putText_ool("respons[4 ] 1:30 high");
-  else if (settings.rate == 3) log->putText_ool("respons[3 ] 1:20 medium");
-  else if (settings.rate == 2) log->putText_ool("respons[2 ] 1:10 low");
-  else if (settings.rate == 1) log->putText_ool("respons[1 ] 1:1 very low ");
+  if (settings.rate == 5) log->putText("respons[5 ] 1:60 very high");
+  else if (settings.rate == 4) log->putText("respons[4 ] 1:30 high");
+  else if (settings.rate == 3) log->putText("respons[3 ] 1:20 medium");
+  else if (settings.rate == 2) log->putText("respons[2 ] 1:10 low");
+  else if (settings.rate == 1) log->putText("respons[1 ] 1:1 very low ");
   if (stickMode == 0) log->print("\ninvert [ OFF ]");
   else if (stickMode == 1) log->print("\ninvert [ ON 1] UDLR <-> XBYA, L1 <-> R1, cpad <-> cstick");
   else if (stickMode == 2) log->print("\ninvert [ ON 2] UDLR <-> XBYA, L1 <-> R1");
@@ -81,12 +81,12 @@ inline void JoypadPage::showSettings()
 }
 
 // shows the controls that fit the connection
-NO_BODY inline void JoypadPage::showUrl()
+inline void JoypadPage::showUrl()
 {
-  if (slot == 0) url->putText_ool(settings.url0);
-  else if (slot == 1) url->putText_ool(settings.url1);
-  else if (slot == 2) url->putText_ool(settings.url2);
-  else if (slot == 3) url->putText_ool(settings.url3);
+  if (slot == 0) url->putText(settings.url0);
+  else if (slot == 1) url->putText(settings.url1);
+  else if (slot == 2) url->putText(settings.url2);
+  else if (slot == 3) url->putText(settings.url3);
 }
 inline void JoypadPage::showControls()
 {
@@ -149,7 +149,7 @@ inline void JoypadPage::setJoypadVisible(bool v)
 inline void AskBox::setText(const char *s)
 {
   *buf = 0;
-  appendText_ool(buf, bufSize, s);
+  appendText(buf, bufSize, s);
   textEnd = textLen = strlen(buf);
   textStart = 0;
   drawCaret();
@@ -227,7 +227,7 @@ inline void JoypadPage::sendStick1(short x, short y, bool l, bool r)
     if (y < 0) { stickPkt[1] |= 2; stickPkt[3] = -y; }
     if (l) stickPkt[1] |= 0x10;
     if (r) stickPkt[1] |= 0x80;
-    net->send_ool(stickPkt, 5, slot);
+    net->send(stickPkt, 5, slot);
     if (blinkStick1) {
         if (blink) {
             activity->color = 0x7c00;
@@ -254,7 +254,7 @@ inline void JoypadPage::sendStick2(short x, short y)
     u8 f = 2;              // flags if y < 0
     if (x < 0) { stickPkt[1] = 1; stickPkt[2] = -x; f = 3; }
     if (y < 0) { stickPkt[1] = f; stickPkt[3] = -y; }
-    net->send_ool(stickPkt, 5, slot);
+    net->send(stickPkt, 5, slot);
     if (blinkStick2) {
         if (blink) {
             activity->color = 0x1f;
@@ -278,7 +278,7 @@ inline void JoypadPage::sendNeutral()
         btnPkt[3] = 0;
         btnPkt[4] = 0;
         btnPkt[5] = 0;
-        net->send_ool(btnPkt, 5, slot);
+        net->send(btnPkt, 5, slot);
         sendStick1(0, 0, false, false);
         sendStick2(0, 0);
         stickPkt[0] = 'd';
@@ -286,7 +286,7 @@ inline void JoypadPage::sendNeutral()
         stickPkt[2] = 0;
         stickPkt[3] = 0;
         stickPkt[5] = 0;
-        net->send_ool(stickPkt, 5, slot);
+        net->send(stickPkt, 5, slot);
         if (blinkStick2) {
             if (blink) {
                 activity->color = 0x7C1F;
@@ -298,13 +298,13 @@ inline void JoypadPage::sendNeutral()
                 blink = true;
             }
         }
-        info->putText_ool("wfc: [/] ");
+        info->putText("wfc: [/] ");
         info->print("ip =");
         info->print(net->ipText);
         info->print("\nmac=");
         info->print(net->macText);
     } else {
-        info->putText_ool("wfc: [X]\n");
+        info->putText("wfc: [X]\n");
     }
     info->draw();
 }
@@ -313,7 +313,7 @@ inline void JoypadPage::sendNeutral()
 inline void Net::show(const char *s)
 {
   if (status) {
-    status->putText_ool(s);
+    status->putText(s);
     status->draw();
   }
 }
@@ -392,7 +392,7 @@ inline void JoypadPage::sendMouse(short x, short y, int left)
   if (x < 0) { stickPkt[1] |= 1; stickPkt[2] = -x; }
   if (y < 0) { stickPkt[1] |= 2; stickPkt[3] = -y; }
   if (left) stickPkt[1] |= 0x80;
-  net->send_ool(stickPkt, 5, slot);
+  net->send(stickPkt, 5, slot);
   if (blinkStick2) {
     if (blink) {
       activity->color = 0x7C1F;
@@ -485,7 +485,7 @@ inline void JoypadPage::sendInput()
     btnPkt[5] = 0;
     if (extraButton == 1) btnPkt[4] = 1; else if (extraButton == 2) btnPkt[4] = 2;
     for (int i = 0; i < 2; i++) { rec[i]->changed = true; (void *&)rec[i]->input = btnPkt; }
-    net->send_ool(btnPkt, 5, slot);
+    net->send(btnPkt, 5, slot);
     if (changed) {
       if (blink) { activity->color = 0x3e0; activity->draw(); blink = false; }
       else { activity->color = 0x7fff; activity->draw(); blink = true; }
@@ -560,7 +560,7 @@ inline void AskBox::hide()
   gesture = -1;
 }
 // starts recording
-__attribute__((always_inline)) inline void Rec::record()
+inline void Rec::record()
 {
   if (recording < 1) {
     if (remote < 1) {
@@ -591,12 +591,12 @@ inline void JoypadPage::releaseButtons()
 {
   btnPkt[0] = 'a';
   btnPkt[1] = 0; btnPkt[2] = 0; btnPkt[3] = 0; btnPkt[4] = 0; btnPkt[5] = 0;
-  net->send_ool(btnPkt, 5, slot);
+  net->send(btnPkt, 5, slot);
 }
 inline void JoypadPage::useServer(int slot, char *name)
 {
   this->slot = slot;
-  slotText->putText_ool(name);
+  slotText->putText(name);
   slotText->draw();
 }
 inline void JoypadPage::saveAndShow() { saveSettings(); showSettings(); }
@@ -631,11 +631,11 @@ inline void JoypadPage::handleJoypad()
       if (visible) {
         mouse->show();
         recBar[0]->show();
-        recText[0]->show_ool();
+        recText[0]->show();
         recBar[1]->show();
-        recText[1]->show_ool();
-        slotText->show_ool();
-        url->show_ool();
+        recText[1]->show();
+        slotText->show();
+        url->show();
         menu->show();
       }
     }
@@ -654,8 +654,8 @@ inline void JoypadPage::handleJoypad()
     showRecorders(false);
     cpad->hide();
     cstick->hide();
-    rec[0]->stopRecord_ool(); rec[0]->stopPlay();
-    rec[1]->stopRecord_ool(); rec[1]->stopPlay();
+    rec[0]->stopRecord(); rec[0]->stopPlay();
+    rec[1]->stopRecord(); rec[1]->stopPlay();
     keys->show();
     keys->drawKeyboard();
     sendNeutral();
@@ -751,27 +751,27 @@ inline void JoypadPage::handleJoypad()
   recIcon = servers->take();
   if (recIcon == 0) {
     useServer(0, "i:p[1]");
-    url->putText_ool(settings.url0);
+    url->putText(settings.url0);
     showControls();
   }
   else if (recIcon == 1) {
     useServer(1, "i:p[2]");
-    url->putText_ool(settings.url1);
+    url->putText(settings.url1);
     showControls();
   }
   else if (recIcon == 2) {
     useServer(2, "i:p[3]");
-    url->putText_ool(settings.url2);
+    url->putText(settings.url2);
     showControls();
   }
   else if (recIcon == 3) {
     useServer(3, "i:p[4]");
-    url->putText_ool(settings.url3);
+    url->putText(settings.url3);
     showControls();
   }
   else if (recIcon == 4) {
     useServer(9, "i:p[A]");
-    url->putText_ool(" ALL");
+    url->putText(" ALL");
   }
 
   handleRecorder(0);

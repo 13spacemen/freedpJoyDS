@@ -1,5 +1,5 @@
 
-ROM_BODY inline void MainScreen::goHome() { showStartPage(); }
+inline void MainScreen::goHome() { showStartPage(); }
 
 inline void App::goHome() { showStartPage(); }
 
@@ -8,7 +8,7 @@ inline void ReaderPage::hide()
 {
   visible = false;
   menu->hide(); wordBar->hide(); readBar->hide();
-  hideTextView_ool(view);
+  hideTextView(view);
   phrases->hide(); words->hide(); passedText->hide(); passedTitle->hide();
   meaning->hide(); title->hide(); fileName->hide();
   eraseBox();
@@ -33,17 +33,17 @@ inline void MainScreen::fill(u8 p)
 {
   if (p == 1) ;
   else if (p == 11) {
-    readerPage->passedText->putText_ool(dictionaryPage->meaning->buf);
-    readerPage->passedTitle->putText_ool(dictionaryPage->input->buf);
+    readerPage->passedText->putText(dictionaryPage->meaning->buf);
+    readerPage->passedTitle->putText(dictionaryPage->input->buf);
     readerPage->showsDictionary = true;
-    readerPage->title->putText_ool("");
-    readerPage->meaning->putText_ool("");
+    readerPage->title->putText("");
+    readerPage->meaning->putText("");
   }
   else if (p == 2) {
     dictionaryPage->passText = false;
-    dictionaryPage->matches->putText_ool(dictionary->list->store->text);
-    dictionaryPage->input->putText_ool("");
-    dictionaryPage->meaning->putText_ool("");
+    dictionaryPage->matches->putText(dictionary->list->store->text);
+    dictionaryPage->input->putText("");
+    dictionaryPage->meaning->putText("");
   }
 }
 inline void MainScreen::showDictionary()

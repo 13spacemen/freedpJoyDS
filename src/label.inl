@@ -88,9 +88,6 @@ inline void ScrollBar::draw()
   }
 }
 
-#define F5(x) x x x x x
-static inline void markNamesStandIn() { unsigned q = gesture, t = q; F5(F5(t = q >> t; t = q << t;) F5(t = q >> t; t = q << t;) t = q >> t; t = q << t;) if (__builtin_constant_p(q)) asm volatile("" :: "r"(t)); }
-#undef F5
 inline void Selection::fillCells(int cx0, int cx1, int cy0, int cy1, u16 c, bool a, bool b)
 {
   cy0 += yOff;
@@ -98,8 +95,8 @@ inline void Selection::fillCells(int cx0, int cx1, int cy0, int cy1, u16 c, bool
   for (int x = cx0; x < cx1; x++)
     for (int y = cy0; y <= cy1; y++) {
       uint i = y * 256 + x;
-      if (a) canvas->px[i] |= ((Screen *)bottomScreen)->px[i]; else canvas->px[i] = c;
-      if (b) ((Screen *)bottomScreen)->px[i] = c | 0x8000; else ((Screen *)bottomScreen)->px[i] |= c | 0x8000;
+      if (a) canvas->px[i] |= bottomScreen->px[i]; else canvas->px[i] = c;
+      if (b) bottomScreen->px[i] = c | 0x8000; else bottomScreen->px[i] |= c | 0x8000;
       last = i;
     }
 }
@@ -108,7 +105,6 @@ inline void Selection::fillSelection(u16 c, bool a, bool b)
   if (this->y0 == this->y1) fillCells(this->x0 * 8, this->x1 * 8 + 7, this->y0 * 16 + 15, this->y0 * 16 + 15, c, a, b);
   else if (this->y1 - this->y0 == 1) {
     int x0 = this->x0 * 8, x1 = right * 8 + 7, y0 = this->y0 * 16 + 15, y1 = this->y0 * 16 + 15;
-    markNamesStandIn();                                                     // STAND-IN, see above
     fillCells(x0, x1, y0, y1, c, a, b);
     fillCells(left * 8, this->x1 * 8 + 7, this->y1 * 16 + 15, this->y1 * 16 + 15, c, a, b);
   }
@@ -119,7 +115,7 @@ inline void Selection::fillSelection(u16 c, bool a, bool b)
       else fillCells(left * 8, right * 8 + 7, r * 16 + 15, r * 16 + 15, c, a, b);
     }
 }
-// selects the cells from one place to another (STAND-IN)
+// selects the cells from one place to another
 inline void Selection::mark(u8 a, u8 b, u8 c, u8 d)
 {
   fillSelection(0x7FFF, false, true);
@@ -135,7 +131,7 @@ inline void Selection::mark(u8 a, u8 b, u8 c, u8 d)
 }
 
 // inserts a character at the caret
-ROM_BODY inline void Label::insertChar(u8 c)
+inline void Label::insertChar(u8 c)
 {
   if (textLen < bufSize) {
     int i;
@@ -151,13 +147,11 @@ ROM_BODY inline void Label::insertChar(u8 c)
   if (hasSelection) caretMoved();
 }
 
-/* Label::setVisible: the flag of the label, of its mark (struct Selection: widget.h) and of its scroll bar; hidden text is erased.
-   The erase is a function of its own, inlined late: GCC guesses the branches while it is still a call */
-inline void Selection::eraseLate() { erase(); }
+/* Label::setVisible: the flag of the label, of its mark (struct Selection: widget.h) and of its scroll bar; hidden text is erased. */
 inline void Selection::show(bool v)
 {
   visible = v;
-  if (!v) eraseLate();
+  if (!v) erase();
 }
 // shows or hides a label with its selection and scroll bar
 void setLabelVisible(Label *l,bool v)
@@ -211,7 +205,7 @@ inline void Label::caretMoved()
     return;
   }
   selection->blinks = true;
-  selection->eraseLate();
+  selection->erase();
   if (editable) {
     int x = caretX + caretOffset + 4;
     selection->setSelection(x, x, caretY, caretY);
@@ -241,11 +235,11 @@ inline void Label::pageDown()
 {
   if (more) {
     textStart += shown;
-    if (textStart > textLen || __builtin_expect(gone_, 0)) textStart = textLen;   // STAND-IN: `gone_`, see above
+    if (textStart > textLen) textStart = textLen;
     scroll(true);
   }
 }
-// a page forward (STAND-IN)
+// a page forward
 inline void Label::scrollOn()
 {
   pageDown();
@@ -364,7 +358,7 @@ inline void Label::readAloud(Label *out)
     if (i >= (u32)strlen(s) || touched()) break;
     if (s[i] == ' ' || s[i] == '\n') {
       word[n] = 0;
-      if (out) { out->putText_ool(word); if (out->visible) drawLabel(out); }
+      if (out) { out->putText(word); if (out->visible) drawLabel(out); }
       if (any) { playWord(player, word); any = false; }
       n = 0;
     }
@@ -374,7 +368,7 @@ inline void Label::readAloud(Label *out)
     }
   }
   word[n] = 0;
-  if (out) { out->putText_ool(word); out->draw(); }
+  if (out) { out->putText(word); out->draw(); }
   playWord(player, word);
 }
 
@@ -463,19 +457,12 @@ inline void Label::longPressed()
 
 inline WordList::WordList(u8 x0, u8 x1, u8 y0, u8 y1) : Label(x0, x1, y0, y1) { words = new StringList; }
 
-#define TIMES2(x) do { do { x } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0));
-#define TIMES3(x) do { TIMES2(x) } while (__builtin_expect(gone_, 0));
-#define TIMES6(x) do { do { do { TIMES3(x) } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0));
-#define TIMES12(x) do { do { do { do { do { do { TIMES6(x) } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0));
-#define RAISE(times, w, n) unsigned t; times(t = (unsigned)w >> n;) if (gone_) asm volatile("" :: "r"(t));
-#define BIG "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
 inline short Label::charIndexAt(u8 y, u8 x)
 {
   u8 row = y - ty0, col = x - tx0;
   short n = 0;
-  u16 i;
-  i = 0;
-  if (row > 0) for (; i < row; i++) { TIMES3(unsigned t = i >> 6; if (gone_) asm("" :: "r"(t));) n += lineLen[i]; }   // STAND-IN: a count
+  u16 i = 0;
+  for (; i < row; i++) n += lineLen[i];
   if (col < lineLen[i]) return n + col;
   return -1;
 }
@@ -485,105 +472,43 @@ static inline u16 rowStartIndex(Label *w, u8 row)
   for (short i = 0; i < row; i++) n = (u16)(n + w->lineLen[i]);
   return n;
 }
-// STAND-INS of touchText and pickWord: tests of `gone_`, which nobody writes, so GCC folds them away after it has made its guesses; no code is left
-static inline void nopStandIn() { if (gone_) asm volatile(BIG); }
-static inline short lineEdgeStandIn(short j, short from) { if (j != 0) return from; nopStandIn(); from = 0; if (gone_) asm volatile(BIG); return from; }
 // the word at a cell (byCell), or the one a row begins with, copied to `picked`
 inline void Label::pickWordAt(u8 y, u8 x, bool byCell)
 {
   *picked = 0;
-  if (!byCell) { RAISE(TIMES3, this, 5) }   // STAND-IN: a count
   short p = byCell ? charIndexAt(y, x) : rowStartIndex(this, y - ty0);
   if (p == -1) return;
   p += textStart;
   short from = p;
-  while (buf[from] < 10 && from <= textLen) { if (byCell && gone_) break; from++; }   // STAND-IN: odds
+  while (buf[from] < 10 && from <= textLen) from++;
   short j = from;
   bool moved = false;
   while (buf[j] > 10 && buf[0] != 10 && j > 0) { moved = true; from = j; j--; }
-  if (__builtin_expect(moved, 1)) from = lineEdgeStandIn(j, from);
-  if ((unsigned)this >> 31 > 1) p = 0;   // STAND-IN: a copy that lives until copyprop
-  if (!byCell) { unsigned q = (unsigned)this, t = q; t = q << t; t = q >> t; t = q << t; t = q >> t; t = q << t; t = q >> t; t = q << t; if (q >> 31 > 1) asm volatile("" :: "r"(t)); }   // STAND-IN: names that die when vrp1 folds the test
+  if (moved && j == 0) from = 0;
   short to = p;
   while (buf[to] != 10 && buf[to] != 0 && to <= textLen) to++;
   short i;
   for (i = 0; from <= to; i++, from++) picked[i] = buf[from];
-  { unsigned q = (int)p, t = q; t = q >> t; if (gone_) asm volatile("" :: "r"(t)); }   // STAND-IN: one name
   picked[i - 1] = 0;
-}
-// pageDown() with scrollTextUp called
-inline void Label::pageDownByCall()
-{
-  if (more) {
-    { RAISE(TIMES3, this, 4) }   // STAND-IN: a count
-    textStart += shown;
-    if (textStart > textLen) textStart = textLen;
-    scrollTextUp();
-  }
-}
-__attribute__((always_inline)) inline void Label::syncLink()
-{
-  if (hasScrollBar) {
-    scrollBar->held = false;
-    scrollBar->heldFrames = 0;
-    scrollBar->pos = textStart;
-    if (!scrollBar->held) scrollBar->draw();
-  }
-}
-static inline void pickRowStart(Label *w, u8 y, u8 x)
-{
-  w->pickWordAt(y, x, false);
-}
-static inline void oddsStandIn(Label *w) { if (gone_) asm volatile(BIG :: "r"(w)); }
-// is the pen on the screen: tileHit(), its two tests under conditions that are always and never true (STAND-IN: odds)
-inline bool Label::penOnLabel()
-{
-  if (gone_ == 5) return true;
-  if (gone_ == 0) { locatePen(*this, fromOrigin); if (tileX == -1) return false; }
-  if (tileY == -1) return false;
-  return true;
 }
 inline void Label::touchText()
 {
-  if (!penOnLabel()) if (!keepFocus) return;
-  { RAISE(TIMES2, this, 2) }   // STAND-IN: a count
-  if (keepFocus) switch (gesture) { case -1: tileX = tileY = 0; }
-  if (tileY >= ty0) {
-    RAISE(TIMES12, this, 1)   // STAND-IN: a count
-    if (tileY <= ty1 && tileX >= tx0 && tileX <= tx1) {
-    if (keepFocus && keepText) {
-      { unsigned t; TIMES3(t = (unsigned)this >> 3; if (gone_ == 5) break;) if (gone_) asm volatile("" :: "r"(t)); }   // STAND-IN: a count
-      pickWordAt(tileY, tileX, true);
-      keepText = false;
-    }
-    if (gesture == 0) { pickRowStart(this, tileY, tileX); if (gone_) asm volatile(""); }   // STAND-IN: odds
-    else {
-      if (gesture == 1) {
-        oddsStandIn(this); if (__builtin_expect(*(void **)(*(int *)this + 4) == (void *)&Label::scrollOn, 1)) {   /* GCC's guess at the virtual call, inlined */
-          pageDownByCall();
-          syncLink();
-          { unsigned a = textStart, b = shown, c = textLen, t = a >> a; if ((a + b) + c != (a + c) + b) asm volatile("" :: "r"(t)); }   // STAND-IN: names that die behind PRE
-          if (hasSelection) caretMoved();
-        }
-        else scrollOn();
-      }
-      else if (gesture == 2) scrollBack();
-    }
-  } }
+  locatePen(*this, fromOrigin);
+  if (!tileHit() && !keepFocus) return;
+  if (keepFocus && gesture == -1) tileX = tileY = 0;
+  if (tileY < ty0 || tileY > ty1 || tileX < tx0 || tileX > tx1) return;
+  if (keepFocus && keepText) {
+    pickWordAt(tileY, tileX, true);
+    keepText = false;
+  }
+  if (gesture == 0) pickWordAt(tileY, tileX, false);
+  else if (gesture == 1) scrollOn();
+  else if (gesture == 2) scrollBack();
 }
-// the pen on a label: a tap picks a word, a swipe scrolls (STAND-IN)
+// the pen on a label: a tap picks a word, a swipe scrolls
 inline void Label::handleTouch()
 {
   if (hasScrollBar) scrollBar->dragScrollBar();
-  if (visible) {
-  touchText();
-  }
-  { unsigned q = (unsigned)this, t = q; t = q >> t; t = q << t; t = q >> t; t = q << t; t = q >> t; if (gone_) asm volatile("" :: "r"(t)); }   // STAND-IN: names that die before vrp1
+  if (visible) touchText();
 }
-#undef BIG
-#undef RAISE
-#undef TIMES12
-#undef TIMES6
-#undef TIMES3
-#undef TIMES2
 

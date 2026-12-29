@@ -83,7 +83,7 @@ inline JoypadPage::JoypadPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y
   recBar[1]->add(playIcon);
 
   net = new Net;
-  slotText->putText_ool("i:p[1]");
+  slotText->putText("i:p[1]");
   slotText->yOff = 8;
   url->yOff = 8;
   url->tx0++;
@@ -93,7 +93,7 @@ inline JoypadPage::JoypadPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y
   url->setEditable();
   url->caretOffset = 3;
   url->fromOrigin = true;
-  url->putText_ool(settings.url0);
+  url->putText(settings.url0);
   net->status = networkStatus;
   host = 0;
   path = 0;
@@ -152,7 +152,7 @@ inline ReaderPage::ReaderPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y
   passedText->addSelection();
   meaning->styled = true;
   title->setColors(0, 0x77bd);
-  title->putText_ool("");
+  title->putText("");
   fileName->setColors(0, 0x77bd);
 
   menu->add(homeIcon);
@@ -253,8 +253,8 @@ inline MainScreen::MainScreen() : Widget(0, 31, 0, 22)
   color = 0;
   bar->frameColor = 0x7fff;
   icons->frameColor = 0x7fff;
-  title->putText_ool("         edicpop 0.7.4\n    facebook.com/edicpop.seaeab\n       edicpop.blogspot.com");
-  log->putText_ool(dictionary->log);
+  title->putText("         edicpop 0.7.4\n    facebook.com/edicpop.seaeab\n       edicpop.blogspot.com");
+  log->putText(dictionary->log);
   log->fg = log->plainFg = 0;
   about->addScrollBar();
   ask = new AskBox(this);
@@ -269,5 +269,5 @@ inline MainScreen::MainScreen() : Widget(0, 31, 0, 22)
   dictionaryPage->owner = this;
   joypadPage->back = this;
   page = 0;
-  if (inEnglish) about->putText_ool("edicpop\n- This program helps to find the meaning of words.Nds no words attached. Need to be loaded from https://www.dropbox.com/sh/y67mm1ehvxo3zwm/H_GPtW7_a3.\n- keep history of the words.\n- can pronounce words (english and thai) from ogg files (lexitron)\n\neTXT - The program reads a text file format ascii file (English or Thailand), then touch on it to show the meaning.\n - can mix words from the current word.\n - can mark the desired text (with touch hold and drag). And this text can be sent to edic search word with all.\n - use ogg files pronounce the words which is determined the sentence by the available words.\n\neDIC - Dictionary program.\n - can find the next word.\n - meaning (message) can be sent to etxt finding the meaning again.\n\ninstalling\nWORDS\nsdcard must create edicpop folder from root folder\nin this folder must have lexitron-et-2.0.dict, lexitron-et-2.0.idx, lexitron-te-2.0.dict, lexitron-te-2.0.idx  as for edicpop.nds can keep anywhere.\n\nPRONOUNCES\n- create /edicpop/sound/ and then\n- [english] copy LexEnglishOGG_a to _z  to this folder.\n- [thai] copy LexThaiOGG_1 to _11  to this folder.\n\nNDS for test\n- ndsl , r4 , no extended ram\n\nhistory\nedicpopDS 0.5.7\n- 20/12/13\nedicpopDS 0.5.4\n- 29/09/13\nedicpopDS 0.5\n- 30/08/13\nedicpopDS 0.4.2\n- 12 june 2013\nedicpopDS 0.4\n- 30 july 2013\nedicpopDS 0.3\n- 24 april 2012\nedicpopDS 0.2.2\n- 18 december 2011\nedicpopDS 0.2.1\n- 12 december 2011\nedicpop nds 0.2\n- 01 december 2011\nedicpop nds 0.1\n- 29 october 2011\nstart day\n- 05 october 2011\n\n******************************\nto mae PA and pa TONG\nby KEE...\n******************************");
+  if (inEnglish) about->putText("edicpop\n- This program helps to find the meaning of words.Nds no words attached. Need to be loaded from https://www.dropbox.com/sh/y67mm1ehvxo3zwm/H_GPtW7_a3.\n- keep history of the words.\n- can pronounce words (english and thai) from ogg files (lexitron)\n\neTXT - The program reads a text file format ascii file (English or Thailand), then touch on it to show the meaning.\n - can mix words from the current word.\n - can mark the desired text (with touch hold and drag). And this text can be sent to edic search word with all.\n - use ogg files pronounce the words which is determined the sentence by the available words.\n\neDIC - Dictionary program.\n - can find the next word.\n - meaning (message) can be sent to etxt finding the meaning again.\n\ninstalling\nWORDS\nsdcard must create edicpop folder from root folder\nin this folder must have lexitron-et-2.0.dict, lexitron-et-2.0.idx, lexitron-te-2.0.dict, lexitron-te-2.0.idx  as for edicpop.nds can keep anywhere.\n\nPRONOUNCES\n- create /edicpop/sound/ and then\n- [english] copy LexEnglishOGG_a to _z  to this folder.\n- [thai] copy LexThaiOGG_1 to _11  to this folder.\n\nNDS for test\n- ndsl , r4 , no extended ram\n\nhistory\nedicpopDS 0.5.7\n- 20/12/13\nedicpopDS 0.5.4\n- 29/09/13\nedicpopDS 0.5\n- 30/08/13\nedicpopDS 0.4.2\n- 12 june 2013\nedicpopDS 0.4\n- 30 july 2013\nedicpopDS 0.3\n- 24 april 2012\nedicpopDS 0.2.2\n- 18 december 2011\nedicpopDS 0.2.1\n- 12 december 2011\nedicpop nds 0.2\n- 01 december 2011\nedicpop nds 0.1\n- 29 october 2011\nstart day\n- 05 october 2011\n\n******************************\nto mae PA and pa TONG\nby KEE...\n******************************");
 }

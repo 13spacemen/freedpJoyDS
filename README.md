@@ -79,10 +79,6 @@ The dictionary and the sounds are not included here. The author's site is <https
 
 The names of functions and variables are ours; the texts on the screen are the author's.
 
-Some code still looks odd. It was needed to reproduce the released file and is not needed here, so it can be simplified: code
-marked `STAND-IN`, second names of functions that end in `_ool`, and hints such as `noinline`. The `bitperfect` branch explains
-them in [docs/exact-match.md](../../blob/bitperfect/docs/exact-match.md).
-
 ## Credits and licence
 
 - **edicpop** wrote edpJoyDS and drew its pictures. The program, pictures, fonts and texts are the author's work.

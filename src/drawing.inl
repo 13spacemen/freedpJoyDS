@@ -12,7 +12,7 @@ void speechTimer(void)
 }
 
 // a vertical line in the bitmap
-static __attribute__((noinline)) void drawColumn(Widget *w, int x, int y0, int y1, int color)
+static void drawColumn(Widget *w, int x, int y0, int y1, int color)
 {
   for (int y = y0; y <= y1; y++) {
     unsigned i = y * 256 + x;
@@ -21,14 +21,13 @@ static __attribute__((noinline)) void drawColumn(Widget *w, int x, int y0, int y
   }
 }
 
-// a horizontal line in the bitmap (STAND-IN)
-static __attribute__((noinline)) void drawRow(Widget *w, int y, int x0, int x1, int color)
+// a horizontal line in the bitmap
+static void drawRow(Widget *w, int y, int x0, int x1, int color)
 {
   for (int x = x0; x <= x1; x++) {
     int i = y * 256 + x;
     if (w->trans) w->canvas->px[i] |= color | 0xFFFF8000;
     else w->canvas->px[i] = color | 0xFFFF8000;
-    if (x > x1) { int q = x; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; q = q * 3 + color; *(volatile int *)0x4000208 = q; }  // STAND-IN, never true here
   }
 }
 
@@ -41,29 +40,25 @@ void Label::addSelection()
 
 // adds to the start-up log, 0x200 bytes at most
 void appendLog(char *log, const char *s) { appendText(log, 0x200, s); }
-void appendLog_ool(char *log, const char *s) { appendLog(log, s); }
 
 // marks the pixels of a rectangle, or takes the mark away
 void Selection::markRows(int x0, int x1, int y0, int y1, char on)
 {
-  int right = x1;   // read before x0: the copied test of the loop compares it first
   y0 += yOff;
   y1 += yOff;
-  for (int x = x0; x < right; x++)
+  for (int x = x0; x < x1; x++)
     for (int y = y0; y <= y1; y++) {
       int i = y * 256 + x;
       canvas->px[i] = 0x7FFF;
-      if (on) bottomScreen->px[i] = 0xffff;
-      else bottomScreen->px[i] = 0xffff;
-      *(int *)&last = i;
+      bottomScreen->px[i] = 0xffff;
+      last = i;
     }
 }
 
-// draws one 8x16 character over what is there (STAND-IN)
+// draws one 8x16 character over what is there
 void drawCharOver(Console &console, int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under)
 {
-  u16 paper = bg;   // STAND-IN: numbers bg before fg (cmp bg, fg)
-  console.glyphOver(cx, cy, c, font, fg, paper, under);
+  console.glyph(cx, cy, c, font, fg, bg, under, true);
 }
 
 // draws one 8x16 character with its background
@@ -85,10 +80,10 @@ inline void Selection::unmarkEachRow(char on)
 void Selection::unmark(char on)
 {
   if (y0 == y1)
-    markRows_ool(x0 * 8, x1 * 8 + 7, y0 * 16 + 15, y0 * 16 + 15, on);
+    markRows(x0 * 8, x1 * 8 + 7, y0 * 16 + 15, y0 * 16 + 15, on);
   else if (y1 - y0 == 1) {
-    markRows_ool(x0 * 8, right * 8 + 7, y0 * 16 + 15, y0 * 16 + 15, on);
-    markRows_ool(left * 8, x1 * 8 + 7, y1 * 16 + 15, y1 * 16 + 15, on);
+    markRows(x0 * 8, right * 8 + 7, y0 * 16 + 15, y0 * 16 + 15, on);
+    markRows(left * 8, x1 * 8 + 7, y1 * 16 + 15, y1 * 16 + 15, on);
   }
   else if (y1 - y0 > 1)
     unmarkEachRow(on);
@@ -102,7 +97,7 @@ inline void Selection::underline(int cx0, int cx1, int cy0, int cy1, u16 c)
     for (int y = ys; y <= ye; y++) {
       unsigned i = y * 256 + x;
       canvas->px[i] = c;
-      ((Screen *)bottomScreen)->px[i] = c | 0x8000;
+      bottomScreen->px[i] = c | 0x8000;
       last = i;
     }
 }

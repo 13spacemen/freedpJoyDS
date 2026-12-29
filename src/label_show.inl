@@ -44,7 +44,7 @@ inline void Selection::erase()
     for (int y = ya; y <= yb; y++) {
       int i = y * 256 + x;
       canvas->px[i] = 0;
-      ((Screen *)bottomScreen)->px[i] |= 0x8000;
+      bottomScreen->px[i] |= 0x8000;
       last = i;
     }
 }
@@ -79,9 +79,45 @@ inline void Console::useBottom(Canvas *screen)      // the canvas is set by the 
   hasFirstRow = false;
   px = screen->px;
 }
-#define GLYPH glyph
-#define OVER 0
-#include "glyph.inl"
+// Draws one 8x16 character: with its paper, or (`over`) over what is there, which keeps what is already drawn in the text colour.
+inline void Console::glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under, bool over)
+{
+  int x0 = cw * cx + xOff, y0 = ch * cy + yOff;
+  int x1 = x0 + cw, y1 = y0 + ch - 1;
+
+  for (int i = 0; i < 8; i++) {
+    u16 v = font[c];
+    for (int b = 0; b < 8; b++) upper[i][b] = (v & (1 << b)) >> b;
+    c++;
+    v = font[c];
+    for (int b = 0; b < 8; b++) lower[i][b] = (v & (1 << b)) >> b;
+    c++;
+  }
+  int mid = y0 + (y1 - y0) / 2;
+  for (int x = x0; x < x1; x++) {
+    int k = 0;
+    for (int y = y0; y <= y1; y++) {
+      if (y == mid + 1) k = 0;
+      if (y <= mid) { if (!upper[x - x0][k]) pixelColor = bg; else pixelColor = fg; }
+      else { if (!lower[x - x0][k]) pixelColor = bg; else pixelColor = fg; }
+      k++;
+      if (over) {
+        u16 p;
+        if (canvas->px[y * 256 + x] == (u16)(fg | 0x8000) || pixelColor == fg) p = fg | 0x8000;
+        else p = pixelColor | 0x8000;
+        canvas->px[y * 256 + x] = p;
+        if (y == y1 && under) {
+          if (p == 0x8000 || (u16)(pixelColor | 0x8000) == 0x8000) canvas->px[y * 256 + x] = 0x8000;
+          else canvas->px[y * 256 + x] = fg | 0x8000;
+        }
+      } else {
+        if (y == y1 && under) canvas->px[y * 256 + x] = fg | 0x8000;
+        else canvas->px[y * 256 + x] = pixelColor | 0x8000;
+      }
+      lastPixel = y * 256 + x;
+    }
+  }
+}
 static inline bool isLatin(u8 c) { if (c >= 0x20 && c <= 0x7e) return true; return false; }
 static inline bool isThai(u8 c) { if (c >= 0xa1 && c <= 0xfb) return true; return false; }
 inline void Widget::putChar(u8 cx, u8 cy, u8 c, u16 fg, u16 bg, bool under)
@@ -118,7 +154,6 @@ void hideTextView(Label *l)
     w->scrollBar->canHold = true;
   }
 }
-void hideTextView_ool(Label *l) { hideTextView(l); }
 
 // shows a label
 void Label::show()

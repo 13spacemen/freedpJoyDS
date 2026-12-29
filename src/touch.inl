@@ -25,7 +25,6 @@ inline void Label::putText(const char *s)
   }
   if (hasSelection) caretMoved();
 }
-inline void Label::putText_ool(const char *s) { putText(s); }
 // turns the pen's movement into a gesture: tap, swipe up or down, long press
 void readGesture(void)
 {

@@ -48,7 +48,7 @@ public:
 
     void show(const char *s)
     {
-        label->putText_ool(s);
+        label->putText(s);
         label->draw();
     }
 
@@ -59,10 +59,9 @@ public:
     inline void record();
 
     inline void stopRecord();
-    __attribute__((noinline)) void stopRecord_ool();   // the same, called
 
-    __attribute__((noinline)) void stopPlay();
+    void stopPlay();
 
     // once a frame: writes changed input, or replays recorded input
-    __attribute__((noinline)) void tick();
+    void tick();
 };

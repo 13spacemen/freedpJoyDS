@@ -13,7 +13,7 @@ inline IconBar::IconBar(u8 x0, u8 x1, u8 y0, u8 y1, u8 w, u8 h) : Widget(x0, x1,
 }
 
 // the same as add(), for a bar with one picture
-NO_BODY inline void IconBar::setPicture(u16 *picture) { add(picture); }
+inline void IconBar::setPicture(u16 *picture) { add(picture); }
 
 // draws the row of icons with a line after each
 inline void IconBar::drawIcons()

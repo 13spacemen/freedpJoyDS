@@ -48,7 +48,7 @@ public:
         thumb = 0;
         heldFrames = 0;
     }
-    __attribute__((noinline)) void dragScrollBar();
+    void dragScrollBar();
     int pos;                   // the position in the text
     int total;                 // its length
     short thumb;               // the thumb's y in pixels
@@ -58,7 +58,7 @@ public:
     u8 heldFrames;
     bool isHeld() { return held; }
     inline void setPos(int p);
-    __attribute__((noinline)) inline void draw();
+    inline void draw();
 };
 
 // A label: text in a rectangle, with a scroll bar and a selection if they are added.
@@ -75,19 +75,18 @@ public:
     }
     virtual int place() {}
     inline void putText(const char *s);
-    __attribute__((noinline)) void putText_ool(const char *s);   // the same, called
-    __attribute__((noinline)) void insertChar(u8 c);
-    __attribute__((noinline)) void caretMoved();
+    void insertChar(u8 c);
+    void caretMoved();
     virtual void showFrom(int p);
     virtual void scrollOn();
     virtual void scrollBack();
-    __attribute__((noinline)) void readAloud(Label *out);
-    __attribute__((noinline)) void readWordsAloud(Label *out);
-    __attribute__((noinline)) void longPressed();
-    __attribute__((noinline)) void handleTouch();
+    void readAloud(Label *out);
+    void readWordsAloud(Label *out);
+    void longPressed();
+    void handleTouch();
     void setColors(u16 fg, u16 bg) { this->fg = plainFg = fg; this->bg = plainBg = bg; }
     void setEditable() { editable = true; if (hasSelection) selection->yOff = 8; }
-    void drawAll() __asm__("drawLabel");      // the frame, the text and the scroll bar
+    void drawAll() { drawLabel(this); }      // the frame, the text and the scroll bar
     // a hidden label draws nothing
     void draw() { if (visible) drawAll(); }
     bool pressed;              // set by a long press
@@ -106,38 +105,34 @@ public:
     // append, and keep the scroll bar in step
     void print(const char *s) { append(s); if (visible && hasScrollBar) scrollBar->total = textLen; }
     inline void pageDown();
-    inline void syncLink();
     inline void touchText();
     inline void redrawField();
     inline short charIndexAt(u8 y, u8 x);
-    inline bool penOnLabel();
-    inline void pageDownByCall();
-    __attribute__((always_inline)) inline void pickWordAt(u8 y, u8 x, bool byCell);
-    __attribute__((noinline)) void addSelection();
-    __attribute__((noinline)) void addScrollBar();
+    inline void pickWordAt(u8 y, u8 x, bool byCell);
+    void addSelection();
+    void addScrollBar();
     void hide();
-    __attribute__((noinline)) inline void colourLines();
-    void show() __asm__("showLabel");
-    void show_ool() __asm__("showLabel");
+    inline void colourLines();
+    void show();
 };
 
 // a label that shows a list of words
 class WordList : public Label {
 public:
-    NOINLINE WordList(u8 x0, u8 x1, u8 y0, u8 y1);
+    WordList(u8 x0, u8 x1, u8 y0, u8 y1);
 
     StringList *words;
     void load(const StringStore &saved) { words->newestFirst = true; styled = true; memcpy(words->store, &saved, sizeof saved); }   // a list as the settings keep it
     inline void showWords();
     inline void refill();
-    __attribute__((noinline)) inline void showWordList();
+    inline void showWordList();
 };
 
 // The files and directories of a directory, in two halves.
 class FileBrowser : public Widget {
 public:
-    NOINLINE FileBrowser(u8 x0, u8 x1, u8 y0, u8 y1);
-    __attribute__((noinline)) void listDirectory();
+    FileBrowser(u8 x0, u8 x1, u8 y0, u8 y1);
+    void listDirectory();
     char *directory, *message, *unusedText, *fileName, *error, *unusedText2, *question, *lastDirectory;  // 0x100 bytes each
     DIR *dir;
     char unusedBytes1[4];
@@ -153,20 +148,19 @@ public:
     inline void setName(char *s);
     inline void redraw();
     inline void browseTo(char *open, char *q);
-    inline void setVisible(bool v) __asm__("setBrowserVisible");
-    void setVisible_ool(bool v) __asm__("setBrowserVisible");
+    inline void setVisible(bool v);
 };
 
 // A text file, read and shown block by block.
 class TextView : public Label {
 public:
-    NOINLINE TextView(u8 x0, u8 x1, u8 y0, u8 y1);
+    TextView(u8 x0, u8 x1, u8 y0, u8 y1);
     FILE *file;                // the text shown block by block
     int size;
     int filePos;               // where the block starts
     virtual int place() { return filePos; }
-    __attribute__((noinline)) void openText(const char *path, int start);
-    __attribute__((noinline)) void drawPosition(int blank);
+    void openText(const char *path, int start);
+    void drawPosition(int blank);
     virtual void scrollBack();
     virtual void scrollOn();
     virtual void showFrom(int to);
@@ -185,8 +179,8 @@ public:
 // A row of pictures to tap.
 class IconBar : public Widget {
 public:
-    NOINLINE IconBar(u8 x0, u8 x1, u8 y0, u8 y1, u8 a, u8 b);
-    __attribute__((noinline)) void drawIcons();
+    IconBar(u8 x0, u8 x1, u8 y0, u8 y1, u8 a, u8 b);
+    void drawIcons();
     char unusedBytes3[4];
     Frames *images;            // the first one is not drawn, only its line
     Frames::iterator it;       // the drawing loops' iterator
@@ -196,21 +190,21 @@ public:
     void show() { visible = true; drawIcons(); }
     inline void setVisible(bool v);
     void add(u16 *picture) { images->insert(images->end(), picture); }
-    NO_BODY inline void setPicture(u16 *picture);  // for a bar with one picture
+    inline void setPicture(u16 *picture);  // for a bar with one picture
     int take() { taken = column; column = 0xff; return taken; }
-    __attribute__((noinline)) void tapIcons();
+    void tapIcons();
 };
 
 // The keyboard on the screen.
 struct Key { u8 c, shifted, x, special; };   // x: its left edge in tiles; special: c selects a picture
 class KeyPad : public Widget {
 public:
-    NOINLINE KeyPad(u8 x0, u8 x1, u8 y0, u8 y1);
-    __attribute__((noinline)) void buildLetterPage();
-    __attribute__((noinline)) void buildThaiPage();
+    KeyPad(u8 x0, u8 x1, u8 y0, u8 y1);
+    void buildLetterPage();
+    void buildThaiPage();
     void drawKeyRow(Key *keys, u8 n, u8 row, u16 ink);
-    __attribute__((noinline)) void drawKeyboard();
-    __attribute__((noinline)) void handleKeys();
+    void drawKeyboard();
+    void handleKeys();
     void show() { visible = true; drawKeyboard(); }
     void setVisible(bool v) { visible = v; if (v) drawKeyboard(); else eraseBox(); }
     Key *rows[5];              // the first page
@@ -270,16 +264,16 @@ public:
     inline void redraw();
 
     inline void showContents(bool v);
-    __attribute__((noinline, noclone)) inline void setVisible(bool v);
-    __attribute__((noinline)) inline void showMeaning(Label *list);
-    __attribute__((noinline)) ROM_BODY inline void lookUpSelection(Label *q, int keepPlace);
-    ROM_BODY inline void handlePage();
+    inline void setVisible(bool v);
+    inline void showMeaning(Label *list);
+    inline void lookUpSelection(Label *q, int keepPlace);
+    inline void handlePage();
 };
 
 // The page of the dictionary (eDIC).
 class DictionaryPage : public Widget {
 public:
-    NOINLINE DictionaryPage(u8 x0, u8 x1, u8 y0, u8 y1);
+    DictionaryPage(u8 x0, u8 x1, u8 y0, u8 y1);
 
     KeyPad *keys;              // the keyboard
     short key;                 // the keyboard's last key

@@ -11,7 +11,7 @@ struct StringList {
   bool newestFirst;          // or in alphabetical order
   StringStore *store;
   char *joined;              // the items as one text
-  StringList() { item = new char[0x400]; joined = new char[0x400]; store = new StringStore; store->count = 0; store->text[0] = 0; newestFirst = false; moveUp = false; }
+  StringList() { item = new char[0x400]; joined = new char[0x400]; store = new StringStore; store->count = 0; store->text[0] = 0; newestFirst = false; moveUp = false; found = false; }
   void clear() { store->used = 0; store->count = 0; store->text[0] = 0; *joined = 0; }
   char *get(int i)
   {
@@ -46,7 +46,7 @@ struct StringList {
   {
     int from = store->starts[i];
     int end = from;
-    while (store->text[end] != '\n' && end < 0x400 && store->text[end] != '\n') end++;  // STAND-IN: the third test
+    while (end < 0x400 && store->text[end] != '\n') end++;
     int len = end - from + 1;
     int j = end + 1, o = from;
     while (j < 0x400 && j < ::strlen(store->text)) { store->text[o] = store->text[j]; j++; o++; }
@@ -62,5 +62,5 @@ struct StringList {
     while (i < store->count && k == -1) { if (store->starts[i] == 0) k = i; i++; }
     return k;
   }
-    __attribute__((noinline)) inline void addWord(const char *word);
+    inline void addWord(const char *word);
 };

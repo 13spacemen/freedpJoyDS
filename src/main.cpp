@@ -29,15 +29,11 @@
 #include "pages_input.inl"
 #include "pages.inl"
 
-// Asks `visible` itself and keeps "the pen is on a tile" in a flag: the bounds then count as run behind the join, more often than the load of tileX. Not `hit = tileHit()`.
 inline void PageIcons::tick()
 {
-  bool hit = false;
-  if (visible) {
-    locatePen(*this, fromOrigin);
-    if (tileHit()) hit = true;
-  }
-  if (hit && tileX >= tx0 && tileX <= tx1 && tileY >= ty0 && tileY <= ty1) if (gesture == 0) {
+  if (!visible) return;
+  locatePen(*this, fromOrigin);
+  if (tileHit() && tileX >= tx0 && tileX <= tx1 && tileY >= ty0 && tileY <= ty1) if (gesture == 0) {
     int x = (u16)tileX;
     if (x >= 3 && x <= 10) icon = 0;
     else if (x >= 12 && x <= 19) icon = 1;
@@ -52,12 +48,11 @@ inline void MainScreen::showTapped()
 }
 inline void MainScreen::tick()
 {
-  [&]{
   if (visible) {
     if (bar->visible) bar->tapIcons();
     tapped = bar->take();
     if (tapped == 0) {
-      log->putText_ool("\nmy life...\npa and thong, tee, aae, minksri\n\ndon't forget the time.\nRang Hill in Phuket, Thailand.\n\n \315\302\350\322\305\327\301\340\307\305\322(\340\242\322\303\321\247 \300\331\340\241\347\265 \273\303\320\340\267\310\344\267\302)");
+      log->putText("\nmy life...\npa and thong, tee, aae, minksri\n\ndon't forget the time.\nRang Hill in Phuket, Thailand.\n\n \315\302\350\322\305\327\301\340\307\305\322(\340\242\322\303\321\247 \300\331\340\241\347\265 \273\303\320\340\267\310\344\267\302)");
       log->draw();
     }
     else if (tapped == 1) ;
@@ -115,7 +110,6 @@ inline void MainScreen::tick()
     joypadPage->handleJoypad();
     showTapped();
   }
-  }();
   showTapped();
 }
 int main(void)
@@ -152,8 +146,8 @@ int main(void)
   dictionary = new DsDictionary;
   dictionary->openAll();
   App screen;
-  screen.title->putText_ool("        edpJoy 0.7.1\n      edicpop.blogspot.com");
-  screen.about->putText_ool("edpJoy\n- this program is used to control computer by edpJoyWIN, DEB, MAC, ANDROID\n0.7.1\n2561/01/25\n - can choose one(1-4) or all servers.\n0.7.0\n2560/08/30\n0.6.2\n - change level response(1-5).\n0.6.1\n2559/08/30\n - change mouse mode and START+UDLF, SELECT+UDLR.\n0.6.0\n2559/03/14\n - add mouse mode(PC) and extend keys(1,2,...,-,=).\n0.5.5\n2558/11/06\n - can use UP,DOWN,LEFT,RIGHT instead circlepad.\n - can use Y,X,B,A instead cstick.\n - cpad can reset by R1.\n - cstick can left rotate.\n0.4.2\n2558/04/06\n0.4.1\n2558/03/13\n0.3\n2558/02/27\nstart\n2558/02/18\n\nedicpop\n- This program helps to find the meaning of words.Apk no words attached. Need to be loaded from https://www.dropbox.com/sh/y67mm1ehvxo3zwm/H_GPtW7_a3 (can open the link in menu of the phone).\n- keep history of the words.\n- can adjust the screen size 3 levels (x1, x1.5 ,x2).\n- can pronounce words\n   - english from mp3 files (lexitron) download and google Text To Speech.\n   - thai from mp3 files (lexitron). download\n\neTXT - The program reads a text file format ascii file (English or Thailand), then touch on it to show the meaning.\n - can mix words from the current word.\n - can mark the desired text (with touch hold and drag). And this text can be sent to edic search word with all.\n - can get text from clipboard (windows, android).\n - use google text-to-speech pronounce the words which is determined the sentence by space.\n - use mp3 files pronounce the words which is determined the sentence by the available mp3 files.\n\neDIC - Dictionary program.\n - has own keyboard.\n - can find the next word.\n - meaning (message) can be sent to etxt finding the meaning again.\n\ninstalling\nWORDS\n- install edicpopAND.apk\n- create folder /mnt/sdcard/edicpop or /sdcard/edicpop\n- copy files to this folder(get link from my web)\n (eng-thai) lexitron-et-2.0.idx,lexitron-et-2.0.dict\n (thai-eng) lexitron-te-2.0.idx,lexitron-te-2.0.dict\n (wordnet) dictd_www.dict.org_wn.idx,dictd_www.dict.org_wn.dict.dz\n (cide) dictd_www.dict.org_gcide.idx,dictd_www.dict.org_gcide.dict.dz\nthank STARDICT by huzheng\n\nPRONOUNCES\n- create folder /mnt/sdcard/edicpop or /sdcard/edicpop\n- copy LexThaiMP3.dat LexThaiMP3.idx LexEnglishMP3.dat LexEnglishMP3.idx to this folder.\n******************************\nto mae PA and pa TONG\nby KEE...\n******************************");
+  screen.title->putText("        edpJoy 0.7.1\n      edicpop.blogspot.com");
+  screen.about->putText("edpJoy\n- this program is used to control computer by edpJoyWIN, DEB, MAC, ANDROID\n0.7.1\n2561/01/25\n - can choose one(1-4) or all servers.\n0.7.0\n2560/08/30\n0.6.2\n - change level response(1-5).\n0.6.1\n2559/08/30\n - change mouse mode and START+UDLF, SELECT+UDLR.\n0.6.0\n2559/03/14\n - add mouse mode(PC) and extend keys(1,2,...,-,=).\n0.5.5\n2558/11/06\n - can use UP,DOWN,LEFT,RIGHT instead circlepad.\n - can use Y,X,B,A instead cstick.\n - cpad can reset by R1.\n - cstick can left rotate.\n0.4.2\n2558/04/06\n0.4.1\n2558/03/13\n0.3\n2558/02/27\nstart\n2558/02/18\n\nedicpop\n- This program helps to find the meaning of words.Apk no words attached. Need to be loaded from https://www.dropbox.com/sh/y67mm1ehvxo3zwm/H_GPtW7_a3 (can open the link in menu of the phone).\n- keep history of the words.\n- can adjust the screen size 3 levels (x1, x1.5 ,x2).\n- can pronounce words\n   - english from mp3 files (lexitron) download and google Text To Speech.\n   - thai from mp3 files (lexitron). download\n\neTXT - The program reads a text file format ascii file (English or Thailand), then touch on it to show the meaning.\n - can mix words from the current word.\n - can mark the desired text (with touch hold and drag). And this text can be sent to edic search word with all.\n - can get text from clipboard (windows, android).\n - use google text-to-speech pronounce the words which is determined the sentence by space.\n - use mp3 files pronounce the words which is determined the sentence by the available mp3 files.\n\neDIC - Dictionary program.\n - has own keyboard.\n - can find the next word.\n - meaning (message) can be sent to etxt finding the meaning again.\n\ninstalling\nWORDS\n- install edicpopAND.apk\n- create folder /mnt/sdcard/edicpop or /sdcard/edicpop\n- copy files to this folder(get link from my web)\n (eng-thai) lexitron-et-2.0.idx,lexitron-et-2.0.dict\n (thai-eng) lexitron-te-2.0.idx,lexitron-te-2.0.dict\n (wordnet) dictd_www.dict.org_wn.idx,dictd_www.dict.org_wn.dict.dz\n (cide) dictd_www.dict.org_gcide.idx,dictd_www.dict.org_gcide.dict.dz\nthank STARDICT by huzheng\n\nPRONOUNCES\n- create folder /mnt/sdcard/edicpop or /sdcard/edicpop\n- copy LexThaiMP3.dat LexThaiMP3.idx LexEnglishMP3.dat LexEnglishMP3.idx to this folder.\n******************************\nto mae PA and pa TONG\nby KEE...\n******************************");
   screen.showStartPage();
   powerControl = REG_POWERCNT;
   while (!finished) {
@@ -197,5 +191,3 @@ int main(void)
   return 0;
 }
 
-// an out-of-line insert, also where the compiler would rather copy it in
-template StyleList::iterator StyleList::insert(StyleList::iterator, const Style &);

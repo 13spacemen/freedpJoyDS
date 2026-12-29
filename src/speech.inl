@@ -14,7 +14,7 @@ struct Voice {
   int got;
   bool opened;
 };
-#define APP(s) appendText_ool(v->path, 0x80, s)
+#define APP(s) appendText(v->path, 0x80, s)
 #define chdir_(d) nitroFSInit((char *)(d))
 // reads a word aloud: finds its Ogg file and plays it
 void playWord(Voice *v, char *w)

@@ -86,7 +86,6 @@ inline void Net::send(void *buf, int len, int slot)
         sendto(udp[slot], buf, len, 0, (sockaddr *)&addr[slot], sizeof(sockaddr_in));
     }
 }
-inline void Net::send_ool(void *buf, int len, int slot) { send(buf, len, slot); }
 // ends a recording
 inline void Rec::stopRecord()
 {
@@ -106,7 +105,6 @@ inline void Rec::stopRecord()
         }
     }
 }
-inline void Rec::stopRecord_ool() { stopRecord(); }
 // stops playing
 inline void Rec::stopFile()
 {
@@ -140,9 +138,9 @@ inline void Rec::stopPlay()
 inline void Rec::tick()
 {
     if (recording && changed && !remote) {
-        if (dots == 0) { label->putText_ool("rec."); dots++; }
-        else if (dots == 1) { label->putText_ool("rec.."); dots++; }
-        else if (dots == 2) { label->putText_ool("rec..."); dots = 0; }
+        if (dots == 0) { label->putText("rec."); dots++; }
+        else if (dots == 1) { label->putText("rec.."); dots++; }
+        else if (dots == 2) { label->putText("rec..."); dots = 0; }
         label->draw();
         fwrite(&frame, 1, 4, fp);
         fwrite(input, 1, 3, fp);
@@ -151,9 +149,9 @@ inline void Rec::tick()
     if (playing && frame == nextFrame) {
         if (net->connected[0]) {
             net->send(cmd, 3, 0);
-            if (dots == 0) { label->putText_ool("play."); dots++; }
-            else if (dots == 1) { label->putText_ool("play.."); dots++; }
-            else if (dots == 2) { label->putText_ool("play..."); dots = 0; }
+            if (dots == 0) { label->putText("play."); dots++; }
+            else if (dots == 1) { label->putText("play.."); dots++; }
+            else if (dots == 2) { label->putText("play..."); dots = 0; }
             label->draw();
         }
         if (fread(&nextFrame, 1, 4, fp) == 4) {

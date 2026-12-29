@@ -18,8 +18,6 @@ struct StyleWalk {
   Style *end() { return it(last); }
 };
 
-// a function that is called, never copied in
-#define NOINLINE __attribute__((noinline))
 
 // Order of the classes: Widget, those of controls.h, JoypadPage (joypad.h), those of main_screen.h. The compiler writes their
 // tables of virtual methods in that order.
@@ -68,14 +66,11 @@ public:
     u8 cw, ch;                 // character size
     u8 upper[8][8], lower[8][8];  // the character unpacked, [column][row]
     Console() { cw = 8; ch = 16; }
-    inline void glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under);  // glyph.inl
-    inline void glyphOver(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under);  // glyph.inl
+    inline void glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under, bool over = false);
     inline void useTop(Canvas *screen = &topScreen);
     inline void useBottom(Canvas *screen = bottomScreen);  // the canvas is left to the caller
 };
 
-// the bottom screen as the selection's code writes it: signed
-struct Screen { s16 *px; };
 struct TextRange { u8 x0, x1, y0, y1; } __attribute__((aligned(4)));
 // The selected text of a label.
 class Selection : public ScreenPart {
@@ -106,34 +101,32 @@ public:
     inline void show(bool v);
     inline void setRange(const TextRange &n);
     inline void setSelection(u8 a, u8 b, u8 c, u8 d);
-    __attribute__((always_inline)) inline void erase();
-    inline void eraseLate();
-    __attribute__((noinline, noclone)) void unmark(char on);
-    __attribute__((noinline)) inline void mark(u8 a, u8 b, u8 c, u8 d);
+    inline void erase();
+    void unmark(char on);
+    inline void mark(u8 a, u8 b, u8 c, u8 d);
     void underlineAll(u16 c);
-    void markRows(int x0, int x1, int y0, int y1, char on) __asm__("markRows");
-    void markRows_ool(int x0, int x1, int y0, int y1, char on) __asm__("markRows");
+    void markRows(int x0, int x1, int y0, int y1, char on);
 };
 
 // What is on the screen: a rectangle of cells, its frame, and text in it.
 class Widget : public Console {
 public:
-    NOINLINE Widget(u8 x0, u8 x1, u8 y0, u8 y1);
+    Widget(u8 x0, u8 x1, u8 y0, u8 y1);
     virtual void scrollBack() {}
     virtual void scrollOn() {}
     virtual void showFrom(int) {}
     virtual void goHome() {}
     virtual void openPage(u8) {}
-    __attribute__((noinline)) void drawLine(int x1, int y1, int x2, int y2, int color);
-    __attribute__((noinline)) void advanceCell(int c);
-    __attribute__((noinline)) void eraseBox();
-    __attribute__((noinline)) void append(const char *s);
-    __attribute__((noinline)) void drawText();
-    __attribute__((noinline)) void drawBox();
-    __attribute__((noinline)) inline void scrollTextUp();
-    __attribute__((noinline)) void scrollTextDown();
+    void drawLine(int x1, int y1, int x2, int y2, int color);
+    void advanceCell(int c);
+    void eraseBox();
+    void append(const char *s);
+    void drawText();
+    void drawBox();
+    inline void scrollTextUp();
+    void scrollTextDown();
     char *copyCells(u8 x0, u8 x1, u8 y0, u8 y1);
-    __attribute__((noinline)) void pickWord(u8 y, u8 x, int one);
+    void pickWord(u8 y, u8 x, int one);
     const u16 *font;           // the glyphs of the character drawn last
     u16 bufSize;               // room in the text buffer
     short *lineLen;            // characters in each line on the screen
@@ -195,7 +188,6 @@ public:
     inline void upBy(u16 *to, u8 s, short bottom, int x0, int y0, int x1);
     inline void downBy(u16 *to, u8 s, const int &pos, int x0, int x1, int y1);
     inline void scroll(bool up);
-    inline void scrollStandIn(bool up);  // the same with stand-ins (scroll.inl)
     inline void advance(int c);  // advanceCell's text
     inline void styleAt(int p);
     inline void putCharOver(u8 cx, u8 cy, u8 c, u16 fg, u16 bg, bool under);
@@ -211,7 +203,7 @@ public:
     inline void pageRows(u16 x0, u16 y0, u16 x1, u16 y1);
     inline void pageBack(u16 x0, u16 y0, u16 x1, u16 y1);
     inline void stepBackMark();
-    __attribute__((noinline)) inline void drawCaret();
+    inline void drawCaret();
 };
 
 // A filled rectangle, corners inclusive (`mix` ors the

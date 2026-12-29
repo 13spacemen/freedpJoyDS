@@ -2,10 +2,6 @@
 // so globals are *defined* here, in the order of their addresses.
 #pragma once
 #include <nds.h>
-// NO_BODY: the compiler writes no copy of its own of this helper and puts it in place at every call.
-// ROM_BODY: the compiler keeps the body, also where it sees no call. Both are explained in docs/exact-match.md on the branch bitperfect.
-#define ROM_BODY __attribute__((used))
-#define NO_BODY __attribute__((gnu_inline))
 bool soundFlag0;               // set/cleared around sound playback
 bool soundFlag1;
 touchPosition touch;           // touchRead's argument
@@ -72,9 +68,3 @@ StickPos cstickSent;
 StickPos mouseNow;
 bool mouseMoved;
 StickPos mouseSent;
-// STAND-IN: the original has 8 bytes here that no code we know touches. They belong to
-// this unit or to nothing: a variable whose only users the linker dropped, most likely. Name and type are ours.
-u32 nobodyReads[2];
-// STAND-IN: the original link read 6 input sections more than ours; their number orders ld's call stubs. That is what one
-// more small object of newlib brings when the code names a function and ld then drops both. 245 functions fit; which one it was is not known. No code, no bytes.
-__asm__(".global qsort");

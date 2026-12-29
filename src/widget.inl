@@ -10,10 +10,8 @@ void appendText(char *dst, uint cap, const char *src)
   else if (room > 0)
     ::strncat(dst, src, room);
 }
-// the same, never copied into its caller
-__attribute__((noinline, noclone)) void appendText_ool(char *dst, uint cap, const char *src) { appendText(dst, cap, src); }
 
-// adds a word to a list; an older entry with the same word goes, and the oldest when it is full (STAND-IN)
+// adds a word to a list; an older entry with the same word goes, and the oldest when it is full
 inline void StringList::addWord(const char *word)
 {
   int pos = 0, i;
@@ -27,7 +25,7 @@ inline void StringList::addWord(const char *word)
     if (!dup) { int k = freeSlot(); if (k != -1) remove(k); }
   }
   int start = ::strlen(store->text);
-  if (!(__builtin_expect(::strlen(store->text) + ::strlen(word) <= 0x400, 1) && *word != 0 && store->count < 0x7E) && !dup) return;
+  if (!(::strlen(store->text) + ::strlen(word) <= 0x400 && *word != 0 && store->count < 0x7E) && !dup) return;
   pos = 0;
   found = false;
   for (i = 0; i < store->count && !found; i++) {
@@ -238,16 +236,13 @@ inline void Widget::styleAt(int p)
     bg = plainBg;
   }
 }
-#define GLYPH glyphOver
-#define OVER 1
-#include "glyph.inl"
 inline void Widget::putCharOver(u8 cx, u8 cy, u8 c, u16 fg, u16 bg, bool under)
 {
   int i;
   if (!isLatin(c) && !isThai(c)) i = 0;
   else if (isThai(c)) { font = thaiFont; i = (c - 0xa1) * 17 + 1; }
   else { font = latinFont; i = (c - 0x20) * 17 + 1; }
-  glyphOver(cx, cy, i, font, fg, bg, under);
+  glyph(cx, cy, i, font, fg, bg, under, true);
 }
 inline void Widget::stepBackMark() {
   if (cx == tx0 && cy > ty0) {

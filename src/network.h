@@ -36,8 +36,7 @@ public:
     inline void close(int slot);
 
     // splits a URL into malloc'd scheme/host/path and a port (defaults http://, 40, /)
-    __attribute__((noinline)) int splitUrl(char *&scheme, char *&host, char *&path, int &port, char *url);
+    int splitUrl(char *&scheme, char *&host, char *&path, int &port, char *url);
     // sends a UDP packet to one slot, or to every connected slot (slot 9)
     inline void send(void *buf, int len, int slot);
-    __attribute__((noinline, noclone)) void send_ool(void *buf, int len, int slot);   // the same, called
 };

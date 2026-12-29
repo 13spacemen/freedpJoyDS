@@ -7,8 +7,8 @@ inline void FileBrowser::listDirectory()
   dir = opendir(directory);
   if (dir) {
     strcpy(message, directory);
-    directoryList->putText_ool("..\n");
-    fileList->putText_ool("");
+    directoryList->putText("..\n");
+    fileList->putText("");
     directories.clear();
     files.clear();
     while ((entry = e = readdir(dir)) != 0) {
@@ -41,7 +41,6 @@ void splitPath(FileBrowser *f)
   f->directory[start] = 0;
   if (start == 0) strcpy(f->directory, "/");
 }
-void splitPath_ool(FileBrowser *f) { splitPath(f); }
 inline TextView::TextView(u8 x0, u8 x1, u8 y0, u8 y1) : Label(x0, x1, y0, y1)
 {
   cornerColumn = 0;
@@ -64,7 +63,7 @@ inline void TextView::openText(const char *path, int start)
     fseek(file, 0, SEEK_END);
     size = ftell(file);
     textLen = size;
-    if (hasScrollBar) *(int *)((char *)scrollBar + 0x17c) = size;   // the scroll bar's total
+    if (hasScrollBar) scrollBar->total = size;
     if (pos < 0) pos = 0;
     if (pos > size) pos = size;
     filePos = pos;
@@ -95,7 +94,7 @@ inline void TextView::openText(const char *path, int start)
   }
 }
 
-// the place in the text as "12/345", in the corner of the top screen (STAND-IN)
+// the place in the text as "12/345", in the corner of the top screen
 static int lastColumn = 0x20;
 inline void TextView::drawPosition(int blank)
 {
@@ -138,14 +137,7 @@ static inline void pageTurn(TextView *q)
   w->pageBack(x0, y0, x1, y1);
   if (w->onTop) q->canvas = &topScreen; else q->canvas = bottomScreen;
 }
-// STAND-INS, see above
-static inline void idleStandIn(int n) { for (int i = n; i > 0; i--) if (gone_) asm volatile(""); }
-static inline void lateStandIn(unsigned a, unsigned b, unsigned c)
-{
-  unsigned t = a >> a;
-  if ((a + b) + c != (a + c) + b) asm volatile("" :: "r"(t));
-}
-// a page back, across the blocks of the file (STAND-IN)
+// a page back, across the blocks of the file
 inline void TextView::scrollBack()
 {
   int old = filePos;
@@ -157,7 +149,6 @@ inline void TextView::scrollBack()
   int start = strlen(s) - 1;
   int last = 0;
   u16 row = 0;
-  int z = 0;                          // STAND-IN
   atBreak = false; foundBreak = false;
   pos = start;
   int sum = ty1 + ty0;
@@ -166,13 +157,13 @@ inline void TextView::scrollBack()
   while (pos >= 0 && caretY >= mid) {
     u8 c = s[pos];
     bool end = false;    // a line ends here
-    u8 turn = 0;         // a new line starts: 2 at a break, 1 at the edge
-    if (c == '\n') { end = true; turn = 2; }
-    else if (caretX > tx1 || pos == 0) { turn = 1; end = pos == 0; }
+    bool turn = false;   // a new line starts
+    if (c == '\n') { end = true; turn = true; }
+    else if (caretX > tx1 || pos == 0) { turn = true; end = pos == 0; }
     else if (isLatin(c) || isThai(c)) caretX++;
     if (turn) { caretY--; caretX = tx0; }
-    if (end && pos != start) { foundBreak = true; row = caretY; last = pos; z = c; }
-    if (end && pos == start) { atBreak = true; if (turn == 2) idleStandIn(z); }     // `z`, `idle`: STAND-INS
+    if (end && pos != start) { foundBreak = true; row = caretY; last = pos; }
+    if (end && pos == start) atBreak = true;
     pos--;
   }
   if (foundBreak && pos >= 0) { pos = last; caretY = row; }
@@ -183,13 +174,12 @@ inline void TextView::scrollBack()
   if (foundBreak && atBreak) {
     if (visible) {
       scrollTextDown();
-      if (hasScrollBar) if (hasScrollBar) scrollBar->draw();
+      if (hasScrollBar) scrollBar->draw();
       drawPosition(0);
     }
   }
   else if (visible) {
     pageTurn(this);
-    lateStandIn(sum, mid, old);                        // STAND-IN
     drawBox();
     if (hasScrollBar) scrollBar->draw();
     drawPosition(0);
@@ -198,7 +188,7 @@ inline void TextView::scrollBack()
     ScrollBar *bar = scrollBar;
     bar->held = false;
     bar->heldFrames = 0;
-    bar = scrollBar;   // not moveBar(): using it here changes the order of the unit's functions
+    bar = scrollBar;
     bar->pos = filePos;
     if (!bar->held) bar->draw();
   }
@@ -236,12 +226,12 @@ inline void TextView::scrollOn()
   }
 }
 
-// The scroll bar follows the text, and the selection goes. Methods, each inlined from one call.
+// The scroll bar follows the text, and the selection goes.
 inline void TextView::moveBar()
 {
   ScrollBar *bar = scrollBar;
   bar->pos = filePos;
-  for (int once = 0; once < 1; once++) { if (!bar->held) bar->draw(); }
+  if (!bar->held) bar->draw();
 }
 inline void TextView::moved()
 {
@@ -254,30 +244,17 @@ inline void TextView::redraw()
 {
   if (visible) {
     if (visible) drawAll();
-    for (int once = 0; once < 1; once++) { if (hasScrollBar) scrollBar->draw(); }
+    if (hasScrollBar) scrollBar->draw();
     drawPosition(0);
   }
 }
-// shows the text from a position in the file (STAND-IN)
+// shows the text from a position in the file
 inline void TextView::showFrom(int to)
 {
 
-  for (int once = 0; once < 1; once++) filePos = to;
-  for (int once = 0; once < 1; once++) { if (filePos < 0) filePos = 0; else if (filePos > textLen) filePos = 0; }
-  // readBlock(), written out
-  int pos = filePos, n = size - pos;
-  if (n > blockSize) n = blockSize;
-  if (n < 0) {
-    if (size > 0x80) { n = 0x80; pos = size - 0x80; }
-    else { n = size; pos = 0; }
-  }
-  if (file && n > 0) {
-    fseek(file, pos, SEEK_SET);
-    fread(block, 1, n, file);
-    block[n] = 0;
-    strcpy(buf, block);
-    textStart = 0;
-  }
+  filePos = to;
+  if (filePos < 0) filePos = 0; else if (filePos > textLen) filePos = 0;
+  readBlock(filePos);
   redraw();
   moved();
 }

@@ -156,10 +156,10 @@ inline KeyPad::KeyPad(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y1)
   bg = 0x77BD;
 }
 
-// draws one row of keys (STAND-IN)
 // a vowel or tone mark that stands higher when it is alone on a key
 static inline bool isAbove(u8 c) { if (c == 0xD1 || (c >= 0xD4 && c <= 0xD7) || (c >= 0xE7 && c <= 0xEC)) return true; return false; }
 #define PIECE(dx, i) drawCharOver(*this, (u8)(x + (dx)), row, i, keycapsFont, fg, bg, underline)
+// draws one row of keys
 inline void KeyPad::drawKeyRow(Key *keys, u8 n, u8 row, u16 ink)
 {
   u8 right = tx0 + keys[n].x;
@@ -194,8 +194,7 @@ inline void KeyPad::drawKeyRow(Key *keys, u8 n, u8 row, u16 ink)
       yOff = 0;
     }
     int bottom = row + rowHeight - 1;
-    // The closure keeps what it takes in memory until after inlining: that numbers it late, which decides two loop-end compares. The author's own form is not known.
-    [&]{ vline(x * 8, row * 16, bottom * 16 + 15, frameColor); }();
+    vline(x * 8, row * 16, bottom * 16 + 15, frameColor);
   }
   drawRow(this, row * 16, tx0 * 8, tx1 * 8 + 7, frameColor);
   drawColumn(this, right * 8, row * 16, (row + rowHeight) * 16 - 1, frameColor);
@@ -224,7 +223,6 @@ inline void KeyPad::drawKeyboard()
   }
 }
 
-struct KeyGuard { KeyGuard() {} ~KeyGuard() {} };
 // the delete key's work without the redraw
 static inline void cutText(Label *const &w)
 {
@@ -251,7 +249,7 @@ inline void Label::del()
 }
 inline void Label::clear()
 {
-  putText_ool("");
+  putText("");
   if (hasSelection > 0) redrawField();
 }
 // the key rows were tapped
@@ -286,8 +284,6 @@ struct KeyTap {
 };
 inline void KeyPad::handleKeys()
 {
-  KeyGuard guard;
-
   tapped = false;
   if (gesture == 0) tapped = true;
   if (gesture == 5 && frames % 10 == 0) tapped = true;   // held down: the key repeats

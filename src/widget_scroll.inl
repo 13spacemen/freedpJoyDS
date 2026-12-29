@@ -28,52 +28,55 @@ inline void Widget::downBy(u16 *to, u8 s, const int & pos, int x0, int x1, int y
       if (y <= pos + s) to[src] = fill; else to[src] = to[dst];
     }
 }
-// STAND-INS of scrollTextUp (scrollStandIn). `gone_` is never written, so the compiler folds its tests away right after inlining; what stays is what they did to its counts.
-static int gone_;
-#define F3(x) x x x
-#define F5(x) x x x x x
-static inline void scrollNamesStandIn(unsigned a)
+// The text scrolls by a screenful: up, or down as far as `textRow`.
+inline void Widget::scroll(bool up)
 {
-  unsigned q = gesture, t = q;
-  F5(F3(t = q >> t; t = q << t; t = q >> t;))                      // 45 names that die before PRE: the order of two stack slots; 38 to 48 are right
-  if (__builtin_constant_p(q)) asm volatile("" :: "r"(t));
-  t = a >> a;                                                      // two that die before `ch`: one compare
-  t = a << t;
-  if (gone_) asm volatile("" :: "r"(t));
-}
-#undef F5
-#undef F3
-// copyRows once more, its start in two loops that never go round
-static inline void lastRowsStandIn(Widget *w, u16 *to, u16 *from, short j, int x0, int y0, int x1, int y1)
-{
-  do { do { w->y = y0; } while (__builtin_expect(gone_, 0)); } while (__builtin_expect(gone_, 0));
-  for (; w->y <= y1; w->y++, j++)
-    for (w->x = x0; w->x <= x1; w->x++) {
-      w->src = w->y * 256 + w->x;
-      w->dst = j * 256 + w->x;
-      to[w->dst] = from[w->src];
+
+  canvas = bottomScreen + 1;
+  eraseBox();
+  drawText();
+  short y0 = ty0 * 16 + 1, x0 = tx0 * 8 + 1, y1 = ty1 * 16 + 14, x1 = tx1 * 8 + 6;
+  u16 end = textRow * 16;
+  int h = y1 - y0;
+  u16 step = 1;
+  if (h > 29) step = h / 30 + 1;
+  u16 speed = h * (x1 - x0) / 0x3000 + 1;
+  gesture = -1;
+  int pos = y0;
+  if (up) {
+    while (pos <= y1 && anim) {
+      short g = gesture;
+      upBy(px, speed, y0 + y1 - pos, x0, y0, x1);
+      copyRows(px, back, y0 + y1 - pos, x0, y0, x1, pos);
+      pos += speed;
+      if (g == 1) { speed <<= 2; gesture = -1; }
+      if (pos % step == 0) swiWaitForVBlank();
     }
+  } else {
+    while (pos <= end && anim) {
+      downBy(px, speed, pos, x0, x1, y1);
+      short from = y0 + end - pos;
+      copyRows(px, back, y0, x0, from, x1, end);
+      pos += speed;
+      if (gesture == 2) { speed <<= 2; gesture = -1; }
+      if (pos % step == 0) swiWaitForVBlank();
+    }
+    if (pos <= end && anim) swiWaitForVBlank();
+  }
+  copyRows(px, back, y0, x0, y0, x1, y1);
+  canvas = onTop ? &topScreen : bottomScreen;
+  drawBox();
 }
-#define SCROLL scroll
-#define STANDIN 0
-#include "scroll.inl"
-#undef SCROLL
-#undef STANDIN
-#define SCROLL scrollStandIn
-#define STANDIN 1
-#include "scroll.inl"
-#undef SCROLL
-#undef STANDIN
-// the next screenful scrolls in from below (STAND-IN)
+// the next screenful scrolls in from below
 inline void Widget::scrollTextUp()
 {
-  scrollStandIn(true);
+  scroll(true);
 }
 
 // the screenful before scrolls in from above
 inline void Widget::scrollTextDown()
 {
-  scroll(false);      // src/scroll.inl
+  scroll(false);
 }
 
 // copies the text between two cells
@@ -103,7 +106,7 @@ inline void Widget::copyText(short from, short to)
 inline char *Widget::copyCells(u8 x0, u8 x1, u8 y0, u8 y1)
 {
   u8 left, right, top, bottom;
-  short from, to, line0, line1;   // this order: `to` keeps the older SSA name (compare order in copyText)
+  short from, to, line0, line1;
 
   *text = 0;
   if (y1 > y0) { top = y0; bottom = y1; left = x0; right = x1; }
@@ -134,10 +137,10 @@ static inline void copyWord(char *to, char *&buf, short from, short last)
 {
   short n = 0;
 
-  for (int once = 0; once < 1; once++) { for (short i = from; i <= last && n < 0x20; n++, i++) to[n] = buf[i]; }
+  for (short i = from; i <= last && n < 0x20; n++, i++) to[n] = buf[i];
   if (n > 0) to[n - 1] = 0;
 }
-// copies the word under the pen (STAND-IN)
+// copies the word under the pen
 inline void Widget::pickWord(u8 y, u8 x, int one)
 {
   char *word, *next, *third;
@@ -152,8 +155,8 @@ inline void Widget::pickWord(u8 y, u8 x, int one)
   first = charAt(y, 0) + textStart;
   for (; first <= pos; first++) if (!spacing(buf[first])) pos++;
   if (buf[pos] & 0x80) {
-    for (int once = 0; once < 1; once++) end = pos + 0x1f;
-    for (int once = 0; once < 1; once++) { for (k = 0, i = pos; i < end && i < textLen && k < 0x20; k++, i++) word[k] = buf[i]; }
+    end = pos + 0x1f;
+    for (k = 0, i = pos; i < end && i < textLen && k < 0x20; k++, i++) word[k] = buf[i];
   word[k] = 0;
     return;
   }
@@ -162,14 +165,14 @@ inline void Widget::pickWord(u8 y, u8 x, int one)
   for (to = pos; isWord(buf[to]) && to <= textLen; to++) ;
   copyWord(word, buf, from, to);
   if (!one) {
-    for (int once = 0; once < 1; once++) { for (from = to; !isWord(buf[from]) && from <= textLen; from++) ; }
+    for (from = to; !isWord(buf[from]) && from <= textLen; from++) ;
     for (to = from; isWord(buf[to]) && to <= textLen; to++) ;
     copyWord(next, buf, from, to);
     for (from = to; !isWord(buf[from]) && from <= textLen; from++) ;
     for (to = from; isWord(buf[to]) && to <= textLen; to++) ;
     copyWord(third, buf, from, to);
   }
-  for (int once = 0; once < 1; once++) end = pos + 0x1f;
+  end = pos + 0x1f;
   *stem = 0;
   for (k = 0, i = pos; i < end && i < textLen && k < 0x20; k++, i++) stem[k] = buf[i];
   stem[k] = 0;
