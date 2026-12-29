@@ -221,38 +221,19 @@ uint anyInput(void)
   return any;
 }
 
-// one lookup: with `stem` the word's ending is taken off first. Here it is always off
-inline int Dictionary::findThai(char *key, int *index, char *buf, int count, bool stem)
+// one lookup
+inline int Dictionary::findThai(char *key, int *index, char *buf, int count)
 {
-  char word[0x80];
-  bool s = false, d = false, es = false, ed = false, ies = false, ied = false, ing = false, inge = false, ion = false, ione = false, er = false, or_ = false, bang = false, dot = false;
-  strncpy(word, key, 0x80);
+  char word[0x81] = {};
   int lo, mid, hi, res;
-  bool again;
-    if (stem) {
-      int len = strlen(word);
-      if ((word[len - 1] == 's' || word[len - 1] == 'S') && !s) { word[len - 1] = 0; s = true; again = true; }
-      else if (word[len - 1] == '.' && !dot) { word[len - 1] = 0; dot = true; again = true; }
-      else if (word[len - 1] == '!' && !bang) { word[len - 1] = 0; bang = true; again = true; }
-      else if ((word[len - 1] == 'd' || word[len - 1] == 'D') && !d) { word[len - 1] = 0; d = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 's' || word[len - 1] == 'S') && !es) { word[len - 2] = 0; es = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'r' || word[len - 1] == 'R') && !er) { word[len - 2] = 0; er = true; again = true; }
-      else if ((word[len - 2] == 'this' || word[len - 2] == 'O') && (word[len - 1] == 'r' || word[len - 1] == 'R') && !or_) { word[len - 2] = 0; or_ = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'd' || word[len - 1] == 'D') && !ed) { word[len - 2] = 0; ed = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 's' || word[len - 1] == 'S') && !ies) { word[len - 3] = 'y'; word[len - 2] = 0; ies = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'd' || word[len - 1] == 'D') && !ied) { word[len - 3] = 'y'; word[len - 2] = 0; ied = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'n' || word[len - 2] == 'N') && (word[len - 1] == 'g' || word[len - 1] == 'G') && !ing) { word[len - 3] = 0; ing = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'n' || word[len - 2] == 'N') && (word[len - 1] == 'g' || word[len - 1] == 'G') && !inge) { word[len - 3] = 'e'; word[len - 2] = 0; inge = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'this' || word[len - 2] == 'O') && (word[len - 1] == 'n' || word[len - 1] == 'N') && !ion) { word[len - 3] = 0; ion = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'this' || word[len - 2] == 'O') && (word[len - 1] == 'n' || word[len - 1] == 'N') && !ione) { word[len - 3] = 'e'; word[len - 2] = 0; ione = true; again = true; }
-    }
+  strncpy(word, key, 0x80);
   res = -1;
   lo = 0;
   hi = count;
   do {
     mid = (lo + hi) / 2;
-    parse(index[mid], 0, buf);
-    int r = __builtin_strcasecmp(entry.word, word);
+    int r = 1;                           // behind the last word
+    if (mid < count) { parse(index[mid], 0, buf); r = __builtin_strcasecmp(entry.word, word); }
     if (r < 0) lo = mid + 1;
     else if (r > 0) hi = mid - 1;
     else res = mid;
@@ -274,7 +255,7 @@ inline char *Dictionary::translateWord(Label *label, char *word, int longest)
     strncpy(key, word, 0x80);
     int res;
     if (longest) res = longestWord(key, index[1], names[1], 0x7E6C, "");
-    else res = findThai(key, index[1], names[1], 0x7E6C, false);
+    else res = findThai(key, index[1], names[1], 0x7E6C);
     if (res >= 0) {
       readMeaning(&entry, thai, thaiSize);
       found = true;

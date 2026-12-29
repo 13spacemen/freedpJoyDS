@@ -89,13 +89,13 @@ inline Widget::Widget(u8 x0, u8 x1, u8 y0, u8 y1)
 {
   style = 0;
   lineLen = new short[50];
-  textCopy = new char[0x20];
-  copy1 = new char[0x20];
-  copy2 = new char[0x20];
-  text = new char[0x200];
-  stem = new char[0x20];
-  line = new char[0x20];
-  picked = new char[0x80];
+  textCopy = newText(0x20);
+  copy1 = newText(0x20);
+  copy2 = newText(0x20);
+  text = newText(0x200);
+  stem = newText(0x20);
+  line = newText(0x20);
+  picked = newText(0x80);
   bufSize = 0x2800;
   bx0 = x0;
   bx1 = x1;
@@ -109,8 +109,8 @@ inline Widget::Widget(u8 x0, u8 x1, u8 y0, u8 y1)
   textLen = 0;
   textEnd = 0;
   visible = false;
-  buf = new char[bufSize];
-  oldBuf = new char[bufSize];
+  buf = newText(bufSize);
+  oldBuf = newText(bufSize);
   *oldBuf = 0;
   *buf = 0;
   *picked = 0;
@@ -118,6 +118,8 @@ inline Widget::Widget(u8 x0, u8 x1, u8 y0, u8 y1)
   *copy1 = 0;
   *copy2 = 0;
   *text = 0;
+  *stem = 0;
+  *line = 0;
   backMarks = 0;
   marks = 0;
   yOff = 0;

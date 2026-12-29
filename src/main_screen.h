@@ -9,15 +9,15 @@ public:
     ~MainScreen() { saveSettings(); }
     virtual void goHome();
     virtual void openPage(u8 p);
-    PageIcons *icons;
-    IconBar *bar;
-    AskBox *ask;
-    u8 page;                   // 0 start, 1 and 11 network (the second after picking a file), 2 and 21 files
-    u8 tapped;                 // what was tapped in this frame: in the bar, then in the icons
-    ReaderPage *readerPage;
-    DictionaryPage *dictionaryPage;
-    JoypadPage *joypadPage;
-    Label *title, *log, *about;
+    PageIcons *icons = 0;
+    IconBar *bar = 0;
+    AskBox *ask = 0;
+    u8 page = 0;               // 0 start, 1 and 11 network (the second after picking a file), 2 and 21 files
+    u8 tapped = 0;             // what was tapped in this frame: in the bar, then in the icons
+    ReaderPage *readerPage = 0;
+    DictionaryPage *dictionaryPage = 0;
+    JoypadPage *joypadPage = 0;
+    Label *title = 0, *log = 0, *about = 0;
     inline void hideTop();
     inline void showDictionary();
     inline void fill(u8 p);    // the same

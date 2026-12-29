@@ -7,15 +7,15 @@
 class Label;
 class Net {
 public:
-    int tcp[4];
-    int udp[4];
-    bool wifiOk;
-    bool connected[4];
-    char *ipText;
-    char *macText;
-    Label *status;
+    int tcp[4] = {};
+    int udp[4] = {};
+    bool wifiOk = false;
+    bool connected[4] = {};
+    char *ipText = 0;
+    char *macText = 0;
+    Label *status = 0;
     char unusedBytes1[8];
-    sockaddr_in addr[4];
+    sockaddr_in addr[4] = {};
     char unusedBytes2[9];
     bool unusedFlag;
     Net()
@@ -24,10 +24,17 @@ public:
       for (int i = 0; i < 4; i++) connected[i] = false;
       status = 0;
       unusedFlag = false;
-      ipText = new char[0x1c];
-      ipText = new char[0x14];  // as in the original: the first one is lost and macText never set (a slip, most likely)
+      ipText = newText(0x14);
+      macText = newText(0x14);
+      *ipText = *macText = 0;
     }
 
+    // is a server connected in this slot, or in any (slot 9)
+    bool isConnected(int slot)
+    {
+      if (slot < 4) return connected[slot];
+      return connected[0] || connected[1] || connected[2] || connected[3];
+    }
     // the steps of a connection
     inline void show(const char *s);  // on the status label, if there is one
     inline void connectWifi();

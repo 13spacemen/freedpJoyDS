@@ -47,7 +47,7 @@ inline TextView::TextView(u8 x0, u8 x1, u8 y0, u8 y1) : Label(x0, x1, y0, y1)
   size = 0;
   filePos = 0;
   blockSize = 0x200;
-  block = new char[blockSize];
+  block = newText(blockSize);
   *block = 0;
   isOpen = false;
 }

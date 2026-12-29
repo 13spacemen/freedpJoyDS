@@ -1,6 +1,6 @@
 #pragma once
 #include <nds.h>
-bool soundPlayed = 1;
+volatile bool soundPlayed = true;
 short lastY = -1;
 short lastX = -1;
 short fromX = -1;

@@ -1,18 +1,13 @@
 
 
 struct Voice {
-  char *decoded;
-  char *playing;
-  char unusedBytes1[12];
-  char *path;             // [0x80]
-  char unusedBytes2[4];
+  char *decoded, *playing;   // [0x2000]
+  char *path;                // [0x80]
   u16 rate;
-  u8 frames;
-  short chunk;
-  int ended;
+  u8 frames;                 // buffers a second
+  short chunk;               // bytes in a buffer
   int section;
-  int got;
-  bool opened;
+  Voice() { decoded = new char[0x2000]; playing = new char[0x2000]; path = newText(0x80); }
 };
 #define APP(s) appendText(v->path, 0x80, s)
 #define chdir_(d) nitroFSInit((char *)(d))
@@ -178,45 +173,33 @@ void playWord(Voice *v, char *w)
   }
   APP(w);
   APP(".ogg");
-  v->opened = false;
   FILE *f = fopen(v->path, "rb");
-  if (f) {
-    OggVorbis_File ogg;
-    v->opened = true;
-    if (ov_open(f, &ogg, 0, 0) < 0) {
-      v->opened = false;
-      puts("Input does not appear to be an Ogg bitstream.");
-    }
-    ov_comment(&ogg, -1);
-    ov_info(&ogg, -1);
-    soundEnable();
-    v->ended = 0;
-    soundPlayed = 1;
-    soundFlag0 = false;
-    soundFlag1 = false;
-    int n = 0;
-    while (!v->ended) {
-      v->got = ov_read(&ogg, v->decoded, v->chunk, &v->section);
-      for (short k = 0; n < v->chunk && k < v->got; k++) {
-        v->playing[n] = v->decoded[k];
-        n++;
-      }
-      if (n >= v->chunk || v->got == 0) {
-        int id = soundPlaySample(v->playing, SoundFormat_16Bit, v->chunk, v->rate, 0x7f, 0x40, 0, 0);
-        soundPlayed = 0;
-        timerStart(0, ClockDivider_1024, -0x7fd8 / v->frames, speechTimer);
-        while (!soundPlayed) swiWaitForVBlank();
-        soundKill(id);
-        n = 0;
-      }
-      if (v->got <= 0) v->ended = 1;
-    }
-    soundFlag0 = true;
-    ov_clear(&ogg);
-  } else {
-    puts("file not found");
+  if (!f) { puts("file not found"); return; }
+  OggVorbis_File ogg;
+  if (ov_open(f, &ogg, 0, 0) < 0) {
+    puts("Input does not appear to be an Ogg bitstream.");
+    fclose(f);
+    return;
   }
-  fclose(f);
+  soundEnable();
+  int n = 0, got;
+  do {
+    got = ov_read(&ogg, v->decoded, v->chunk, &v->section);
+    for (int k = 0; n < v->chunk && k < got; k++) v->playing[n++] = v->decoded[k];
+    if (n >= v->chunk || got == 0) {
+      memset(v->playing + n, 0, v->chunk - n);
+      DC_FlushRange(v->playing, v->chunk);
+      int id = soundPlaySample(v->playing, SoundFormat_16Bit, v->chunk, v->rate, 0x7f, 0x40, 0, 0);
+      soundPlayed = false;
+      timerStart(0, ClockDivider_1024, -0x7fd8 / v->frames, speechTimer);
+      while (!soundPlayed) swiWaitForVBlank();
+      soundKill(id);
+      n = 0;
+    }
+  } while (got > 0);
+  timerStop(0);
+  soundDisable();
+  ov_clear(&ogg);   // closes the file too
 }
 #undef APP
 #undef chdir_

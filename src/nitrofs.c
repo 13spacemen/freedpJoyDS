@@ -1,6 +1,5 @@
-/* eris's nitrofs.c v0.8.Turbo (2009-08-08), the version edpJoyDS was built with, put together again from two public copies:
-   v0.6 (from osu-ds: the devoptab types, the plain `inline` sub-functions, the GBA start-up) and v0.9 (from GodMode9i: the
-   bodies of v0.7 and v0.8, with errno and stat of a directory). */
+/* eris's nitrofs.c v0.8.Turbo (2009-08-08). Changed for this program: the functions have the types newlib asks for now, the file
+   system is read from a file only (not from a GBA slot), and nitroFSInit closes the file it had open. */
 /*
 	nitrofs.c - eris's wai ossum nitro filesystem device driver
 		Based on information found at http://frangoassado.org/ds/rom_spec.txt and from the #dsdev ppls
@@ -78,21 +77,11 @@ devoptab_t nitroFSdevoptab={
 	
 };
 
-//K, i decided to inline these, improves speed slightly..
-//these 2 'sub' functions deal with actually reading from either gba rom or .nds file :)
-//what i rly rly rly wanna know is how an actual nds cart reads from itself, but it seems no one can tell me ~_~
-//so, instead we have this weird weird haxy try gbaslot then try dldi method. If i (or you!!) ever do figure out
-//how to read the proper way can replace these 4 functions and everything should work normally :)
-
-//reads from rom image either gba rom or dldi
-inline int nitroSubRead(unsigned int *npos, void *ptr, int len) {
-	if(ndsFile!=NULL) { //read from ndsfile
-		if(ndsFileLastpos!=*npos)
-			fseek(ndsFile, *npos, SEEK_SET); //if we need to, move! (might want to verify this succeed)
-		len=fread(ptr,1,len,ndsFile);
-	} else {	//reading from gbarom
-		memcpy(ptr, *npos+(void*)GBAROM,len); //len isnt checked here because other checks exist in the callers (hopefully)
-	}
+//these 2 'sub' functions deal with actually reading from the .nds file :)
+static inline int nitroSubRead(unsigned int *npos, void *ptr, int len) {
+	if(ndsFileLastpos!=*npos)
+		fseek(ndsFile, *npos, SEEK_SET); //if we need to, move! (might want to verify this succeed)
+	len=fread(ptr,1,len,ndsFile);
 	if(len > 0)
 		*npos+=len;
 	ndsFileLastpos=*npos;	//save the current file nds pos
@@ -100,19 +89,23 @@ inline int nitroSubRead(unsigned int *npos, void *ptr, int len) {
 }
 
 //seek around
-inline void nitroSubSeek(unsigned int *npos, int pos, int dir) {
+static inline void nitroSubSeek(unsigned int *npos, int pos, int dir) {
 	if((dir==SEEK_SET)||(dir==SEEK_END)) 	//otherwise just set the pos :)
 		*npos=pos;
 	else if(dir==SEEK_CUR) 
 		*npos+=pos;	//see ez!
 }
 
-//Figure out if its gba or ds, setup stuff
+//setup stuff; can be called again for another file
 int nitroFSInit(const char *ndsfile) {
 	unsigned int pos=0;
 	char romstr[0x10];
 	chdirpathid=NITROROOT;
 	ndsFileLastpos=0;
+	if(ndsFile!=NULL) {
+		fclose(ndsFile);
+		ndsFile=NULL;
+	}
 	if(ndsfile!=NULL) {
 		if((ndsFile=fopen(ndsfile,"rb"))) {
 			nitroSubRead(&pos,romstr,strlen(LOADERSTR));
@@ -137,22 +130,6 @@ int nitroFSInit(const char *ndsfile) {
 		}
 	}
 	ndsFile=NULL;
-	REG_EXMEMCNT &= ~ARM7_OWNS_CARD; //give us gba slot ownership
-	if(strncmp(((const char *)GBAROM)+LOADERSTROFFSET,LOADERSTR,strlen(LOADERSTR))==0) {	// We has gba rahm
-		if(strncmp(((const char *)GBAROM)+LOADERSTROFFSET+LOADEROFFSET,LOADERSTR,strlen(LOADERSTR))==0) { //Look for second magic string, if found its a sc.nds or nds.gba
-			fntOffset=((u32)*(u32*)(((const char *)GBAROM)+FNTOFFSET+LOADEROFFSET))+LOADEROFFSET;
-			fatOffset=((u32)*(u32*)(((const char *)GBAROM)+FATOFFSET+LOADEROFFSET))+LOADEROFFSET;
-			hasLoader=true;
-			AddDevice(&nitroFSdevoptab);
-			return(1);
-		} else {	//Ok, its not a .gba build, so must be emulator
-			fntOffset=((u32)*(u32*)(((const char *)GBAROM)+FNTOFFSET));
-			fatOffset=((u32)*(u32*)(((const char *)GBAROM)+FATOFFSET));
-			hasLoader=false;
-			AddDevice(&nitroFSdevoptab);
-			return(1);
-		}
-	}
 	return(0);
 }
 
@@ -396,6 +373,8 @@ int nitroFSSeek(struct _reent *r, int fd, int pos, int dir)
 int nitroFSFstat(struct _reent *r, int fd, struct stat *st)
 {
     struct nitroFSStruct *fatStruct = (struct nitroFSStruct *)fd;
+    memset(st, 0, sizeof(*st));
+    st->st_mode = S_IFREG;
     st->st_size = fatStruct->end - fatStruct->start;
     return (0);
 }
@@ -406,7 +385,7 @@ int nitroFSstat(struct _reent *r, const char *file, struct stat *st)
     struct nitroDIRStruct dirStruct;
     DIR_ITER dirState;
 
-    if (nitroFSOpen(NULL, &fatStruct, file, 0, 0) >= 0)
+    if (nitroFSOpen(r, &fatStruct, file, 0, 0) >= 0)
     {
         st->st_mode = S_IFREG;
         st->st_size = fatStruct.end - fatStruct.start;

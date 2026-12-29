@@ -44,18 +44,21 @@ inline void FileBrowser::setVisible(bool v)
 // the file browser: directories on the left, files on the right
 inline FileBrowser::FileBrowser(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y1)
 {
-  directory = new char[0x100];
-  message = new char[0x100];
-  unusedText = new char[0x100];
-  fileName = new char[0x100];
-  error = new char[0x100];
-  unusedText2 = new char[0x100];
-  question = new char[0x100];
-  lastDirectory = new char[0x100];
+  directory = newText(0x100);
+  message = newText(0x100);
+  unusedText = newText(0x100);
+  fileName = newText(0x100);
+  error = newText(0x100);
+  unusedText2 = newText(0x100);
+  question = newText(0x100);
+  lastDirectory = newText(0x100);
   wentUp = false;
   *fileName = 0;
   *directory = 0;
   *question = 0;
+  *message = 0;
+  *error = 0;
+  *lastDirectory = 0;
   directoryList = new WordList(x0, x1, y0, y0 + (y1 - y0) / 2 - 1);
   directoryList->addScrollBar();
   directoryList->styled = true;
@@ -63,7 +66,7 @@ inline FileBrowser::FileBrowser(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0,
   fileList->addScrollBar();
   fileList->styled = true;
   ask = new AskBox(this);
-  path = new char[0x100];
+  path = newText(0x100);
   strcpy(directory, "/");
   *path = 0;
   strncpy(directory, settings.dir, 0x80);

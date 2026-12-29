@@ -3,15 +3,15 @@
 
 // A list of short texts: files, directories, words.
 struct StringList {
-  short order;               // how the text to add compares with the item (addWord)
-  bool found;
+  short order = 0;           // how the text to add compares with the item (addWord)
+  bool found = false;
   char unusedBytes1[9];
-  bool moveUp;               // a word that is there already goes to its place anew
-  char *item;                // the one read last
-  bool newestFirst;          // or in alphabetical order
-  StringStore *store;
-  char *joined;              // the items as one text
-  StringList() { item = new char[0x400]; joined = new char[0x400]; store = new StringStore; store->count = 0; store->text[0] = 0; newestFirst = false; moveUp = false; found = false; }
+  bool moveUp = false;       // a word that is there already goes to its place anew
+  char *item = 0;            // the one read last
+  bool newestFirst = false;  // or in alphabetical order
+  StringStore *store = 0;
+  char *joined = 0;          // the items as one text
+  StringList() { item = newText(0x400); joined = newText(0x400); store = new StringStore(); *item = *joined = 0; newestFirst = false; moveUp = false; found = false; }
   void clear() { store->used = 0; store->count = 0; store->text[0] = 0; *joined = 0; }
   char *get(int i)
   {

@@ -25,19 +25,19 @@ struct StyleWalk {
 // What is drawn into a part of the screen: a widget, or the selection in a label.
 class ScreenPart {
 public:
-    bool hasText, unusedFlag;
-    Canvas *canvas;            // what is drawn on: one of the bottom screen's three, or the top screen
-    u16 *px, *back, *third;    // the bottom screen's pictures: the one shown, the one a scroll brings in
+    bool hasText = false, unusedFlag;
+    Canvas *canvas = 0;        // what is drawn on: one of the bottom screen's three, or the top screen
+    u16 *px = 0, *back = 0, *third = 0;  // the bottom screen's pictures: the one shown, the one a scroll brings in
     u32 unusedWord;
-    u16 fill;                  // the colour of the rows that come free in a scroll
-    int y, x, src, dst;        // the scrolling loops count in these
-    u8 firstRow;               // 10 on the top screen
-    bool hasFirstRow;          // set on the top screen
-    bool anim;                 // a scroll moves row by row
-    s16 penX, penY, pressX, pressY;
-    bool enabled;
-    u8 xOff, yOff;             // the text's origin in pixels
-    bool onTop;                // on the top screen
+    u16 fill = 0;              // the colour of the rows that come free in a scroll
+    int y = 0, x = 0, src = 0, dst = 0;  // the scrolling loops count in these
+    u8 firstRow = 0;           // 10 on the top screen
+    bool hasFirstRow = false;  // set on the top screen
+    bool anim = false;         // a scroll moves row by row
+    s16 penX = 0, penY = 0, pressX = 0, pressY = 0;
+    bool enabled = false;
+    u8 xOff = 0, yOff = 0;     // the text's origin in pixels
+    bool onTop = false;        // on the top screen
     ScreenPart()
     {
       px = bottomScreen[0].px;
@@ -61,10 +61,10 @@ public:
 // Draws characters. A font character is 16 halfwords: 8 columns of a top and a bottom half.
 class Console : public ScreenPart {
 public:
-    u16 pixelColor;            // colour of the last pixel
-    int lastPixel;             // its index
-    u8 cw, ch;                 // character size
-    u8 upper[8][8], lower[8][8];  // the character unpacked, [column][row]
+    u16 pixelColor = 0;        // colour of the last pixel
+    int lastPixel = 0;         // its index
+    u8 cw = 0, ch = 0;         // character size
+    u8 upper[8][8] = {}, lower[8][8] = {};  // the character unpacked, [column][row]
     Console() { cw = 8; ch = 16; }
     inline void glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under, bool over = false);
     inline void useTop(Canvas *screen = &topScreen);
@@ -75,16 +75,16 @@ struct TextRange { u8 x0, x1, y0, y1; } __attribute__((aligned(4)));
 // The selected text of a label.
 class Selection : public ScreenPart {
 public:
-    u16 row, column;
-    u8 left, right, top, bottom;  // the text: columns and rows
+    u16 row = 0, column = 0;
+    u8 left = 0, right = 0, top = 0, bottom = 0;  // the text: columns and rows
     union {                    // the selection: columns and rows
       struct { u8 x0, x1, y0, y1; };
       TextRange range;
     };
-    u8 visible;                // a u8
-    bool blinks;
-    u16 color;
-    uint last;                 // index of the last pixel
+    u8 visible = 0;            // a u8
+    bool blinks = false;
+    u16 color = 0;
+    uint last = 0;             // index of the last pixel
     Selection(u8 left, u8 right, u8 top, u8 bottom)
     {
       row = top; column = left; x0 = x1 = left; y0 = y1 = top; blinks = true; canvas = &bottomScreen[1];
@@ -127,50 +127,50 @@ public:
     void scrollTextDown();
     char *copyCells(u8 x0, u8 x1, u8 y0, u8 y1);
     void pickWord(u8 y, u8 x, int one);
-    const u16 *font;           // the glyphs of the character drawn last
-    u16 bufSize;               // room in the text buffer
-    short *lineLen;            // characters in each line on the screen
-    char *oldBuf;              // the text before a character was inserted
-    u8 marks, backMarks;       // Thai marks in the line so far; those drawn at the end of the line before
-    bool visible;
-    bool wentBack;             // the last mark went to the end of the line before
-    bool trans;                // lines are mixed with what is there
-    bool more;                 // there is text after what fits
-    char *buf;                 // the text buffer setText and append fill
-    bool styled;
-    bool fromOrigin;           // the pen is measured from the text's origin (locatePen)
-    u8 tx0, ty0, tx1, ty1;     // the rectangle in tiles, inclusive
-    u8 cx, cy;                 // the cell the next character goes to
-    u8 bx0, by0, bx1, by1;     // the box drawn, in tiles
-    u8 caretX, caretY;         // the caret's cell, 0xFF: not on the screen
-    u8 textRow;                // the row the text ends in after a scroll back
-    u16 color;
-    u16 frameColor;
-    char *textCopy;            // the text is copied here when a long press ends
-    char *copy1, *copy2;       // two more, copied with it
-    char *text;
-    char *stem;                // the word tried if the selection is not found
-    char *line;                // another selection: goes before the copy
-    char *picked;              // the word touched, "": none
-    int pos;                   // the character being drawn
-    int textStart;             // the first character on the screen
-    int textLen;               // its length, set by append
-    int textEnd;
-    short nextLine;            // characters in the first line: where a scroll down starts
-    short shown;               // how many characters fit on the screen
+    const u16 *font = 0;           // the glyphs of the character drawn last
+    u16 bufSize = 0;           // room in the text buffer
+    short *lineLen = 0;        // characters in each line on the screen
+    char *oldBuf = 0;          // the text before a character was inserted
+    u8 marks = 0, backMarks = 0;  // Thai marks in the line so far; those drawn at the end of the line before
+    bool visible = false;
+    bool wentBack = false;     // the last mark went to the end of the line before
+    bool trans = false;        // lines are mixed with what is there
+    bool more = false;         // there is text after what fits
+    char *buf = 0;             // the text buffer setText and append fill
+    bool styled = false;
+    bool fromOrigin = false;   // the pen is measured from the text's origin (locatePen)
+    u8 tx0 = 0, ty0 = 0, tx1 = 0, ty1 = 0;  // the rectangle in tiles, inclusive
+    u8 cx = 0, cy = 0;         // the cell the next character goes to
+    u8 bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;  // the box drawn, in tiles
+    u8 caretX = 0, caretY = 0;  // the caret's cell, 0xFF: not on the screen
+    u8 textRow = 0;            // the row the text ends in after a scroll back
+    u16 color = 0;
+    u16 frameColor = 0;
+    char *textCopy = 0;        // the text is copied here when a long press ends
+    char *copy1 = 0, *copy2 = 0;  // two more, copied with it
+    char *text = 0;
+    char *stem = 0;            // the word tried if the selection is not found
+    char *line = 0;            // another selection: goes before the copy
+    char *picked = 0;          // the word touched, "": none
+    int pos = 0;               // the character being drawn
+    int textStart = 0;         // the first character on the screen
+    int textLen = 0;           // its length, set by append
+    int textEnd = 0;
+    short nextLine = 0;        // characters in the first line: where a scroll down starts
+    short shown = 0;           // how many characters fit on the screen
     char unusedBytes1[2];
-    bool hasNextLine, hasLineBefore;
-    bool foundBreak, atBreak;  // scroll back: a line break was passed; the text started right after one
+    bool hasNextLine = false, hasLineBefore = false;
+    bool foundBreak = false, atBreak = false;  // scroll back: a line break was passed; the text started right after one
     char unusedBytes2[6];
-    int styleFrom, styleTo;    // the characters the style in use covers
-    bool underline;
-    u16 fg, bg;                // text colours
+    int styleFrom = 0, styleTo = 0;  // the characters the style in use covers
+    bool underline = false;
+    u16 fg = 0, bg = 0;        // text colours
     char unusedBytes3[14];
-    bool plainUnderline;       // the style outside the list's ranges
-    u16 plainFg, plainBg;      // its colours
-    Style next;                // the style that addStyle puts in the list
-    StyleList *styles;
-    Style *style;
+    bool plainUnderline = false;  // the style outside the list's ranges
+    u16 plainFg = 0, plainBg = 0;  // its colours
+    Style next = {};                // the style that addStyle puts in the list
+    StyleList *styles = 0;
+    Style *style = 0;
     bool isVisible() { return visible; }
     void addStyle(int from, int to, u16 fg, u16 bg, bool under)
     {

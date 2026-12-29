@@ -106,19 +106,21 @@ inline JoypadPage::JoypadPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y
 // the reader page
 inline ReaderPage::ReaderPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y1)
 {
-  word1 = new char[0x20];
-  word2 = new char[0x20];
-  word3 = new char[0x20];
-  lineWord = new char[0x20];
-  word = new char[0x80];
-  lastWord = new char[0x80];
-  selected = new char[0x200];
+  word1 = newText(0x20);
+  word2 = newText(0x20);
+  word3 = newText(0x20);
+  lineWord = newText(0x20);
+  word = newText(0x80);
+  lastWord = newText(0x80);
+  selected = newText(0x200);
   icon = 0xff;
   *word1 = 0;
   *word2 = 0;
   *word3 = 0;
   *word = 0;
   *lineWord = 0;
+  *lastWord = 0;
+  *selected = 0;
 
   menu = new IconBar(0, 27, 0, 1, 32, 32);
   readBar = new IconBar(28, 31, 0, 1, 32, 32);
@@ -179,9 +181,9 @@ inline ReaderPage::ReaderPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y
 // the dictionary page
 inline DictionaryPage::DictionaryPage(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y1)
 {
-  lastWord = new char[0x100];
+  lastWord = newText(0x100);
   *lastWord = 0;
-  lastPicked = new char[0x100];
+  lastPicked = newText(0x100);
   *lastPicked = 0;
 
   menu = new IconBar(0, 3, 0, 1, 32, 32);

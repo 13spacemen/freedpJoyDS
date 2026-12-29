@@ -1,6 +1,6 @@
 
 // splits an address into protocol, host, port and path
-// "http://" (its terminator is written one byte too far), port 40, path "/".
+// "http://", port 40, path "/".
 // Returns -1 for an empty host before ':'.
 inline int Net::splitUrl(char *&schemeOut, char *&hostOut, char *&pathOut, int &portOut, char *url)
 {
@@ -21,7 +21,7 @@ inline int Net::splitUrl(char *&schemeOut, char *&hostOut, char *&pathOut, int &
     if (scheme == NULL || *scheme == '\0') {
         scheme = (char *)malloc(8);
         strncpy(scheme, "http://", 7);
-        scheme[8] = '\0';
+        scheme[7] = '\0';
     }
     int from = start;
     for (i = start; i <= strlen(url); i++) {
@@ -77,14 +77,8 @@ inline int Net::splitUrl(char *&schemeOut, char *&hostOut, char *&pathOut, int &
 // sends a packet to one server, or to all of them
 inline void Net::send(void *buf, int len, int slot)
 {
-    if (slot == 9) {
-        if (connected[0]) sendto(udp[0], buf, len, 0, (sockaddr *)&addr[0], sizeof(sockaddr_in));
-        if (connected[1]) sendto(udp[1], buf, len, 0, (sockaddr *)&addr[1], sizeof(sockaddr_in));
-        if (connected[2]) sendto(udp[2], buf, len, 0, (sockaddr *)&addr[2], sizeof(sockaddr_in));
-        if (connected[3]) sendto(udp[3], buf, len, 0, (sockaddr *)&addr[3], sizeof(sockaddr_in));
-    } else {
-        sendto(udp[slot], buf, len, 0, (sockaddr *)&addr[slot], sizeof(sockaddr_in));
-    }
+    for (int i = 0; i < 4; i++)
+        if ((slot == i || slot == 9) && connected[i]) sendto(udp[i], buf, len, 0, (sockaddr *)&addr[i], sizeof(sockaddr_in));
 }
 // ends a recording
 inline void Rec::stopRecord()
@@ -92,7 +86,7 @@ inline void Rec::stopRecord()
     if (recording) {
         if (!remote) {
             recording = false;
-            fclose(fp);
+            closeFile();
             label->color = 0x7fff;
             show("stop");
         } else {
@@ -109,7 +103,7 @@ inline void Rec::stopRecord()
 inline void Rec::stopFile()
 {
     playing = false;
-    fclose(fp);
+    closeFile();
     label->color = 0x7fff;
     show("stop");
     if (name[0] == '1') playFlag[0] = false;
@@ -137,7 +131,7 @@ inline void Rec::stopPlay()
 // one frame of recording or playing
 inline void Rec::tick()
 {
-    if (recording && changed && !remote) {
+    if (recording && changed && fp) {
         if (dots == 0) { label->putText("rec."); dots++; }
         else if (dots == 1) { label->putText("rec.."); dots++; }
         else if (dots == 2) { label->putText("rec..."); dots = 0; }
@@ -146,7 +140,7 @@ inline void Rec::tick()
         fwrite(input, 1, 3, fp);
         changed = false;
     }
-    if (playing && frame == nextFrame) {
+    if (playing && fp && frame == nextFrame) {
         if (net->connected[0]) {
             net->send(cmd, 3, 0);
             if (dots == 0) { label->putText("play."); dots++; }
@@ -162,7 +156,7 @@ inline void Rec::tick()
                 fread(cmd, 1, 3, fp);
             } else {
                 playing = false;
-                fclose(fp);
+                closeFile();
             }
             frame = -1;
         }

@@ -439,7 +439,7 @@ inline void Dictionary::listFrom(char *key, int *index, char *buf, int count, in
 {
   readEntry(index[j], strlen(key), buf);
   bool room = true;
-  while (__builtin_strcasecmp(entry.word, key) == 0 && j <= count && room) {
+  while (__builtin_strcasecmp(entry.word, key) == 0 && j < count && room) {
     room = addListed(index[j], buf);
     readEntry(index[j], strlen(key), buf);
     j++;
@@ -451,8 +451,8 @@ inline int Dictionary::searchListed(char *key, int *index, char *buf, int count)
   int lo = 0, hi = count, mid, res = -1;
   do {
     mid = (lo + hi) / 2;
-    readEntry(index[mid], len, buf);
-    int r = __builtin_strcasecmp(entry.word, key);
+    int r = 1;                           // behind the last word
+    if (mid < count) { readEntry(index[mid], len, buf); r = __builtin_strcasecmp(entry.word, key); }
     if (r < 0) lo = mid + 1;
     else if (r > 0) hi = mid - 1;
     else { res = mid; continue; }

@@ -377,7 +377,7 @@ inline void Dictionary::say_look(char *s, int from, int to)
   *key = 0;
   *line = 0;
   int j = 0;
-  for (int i = from; i < to; i++) { line[j] = s[i]; j++; }
+  for (int i = from; i < to && j < 0xff; i++) { line[j] = s[i]; j++; }
   line[j] = 0;
   if (*line > 0x7f) {
     if (thaiSoundIndex) { if (longestWord(line, index[4], names[4], 0x7075, "") < 0) *key = 0; }

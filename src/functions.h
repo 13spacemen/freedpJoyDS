@@ -48,6 +48,8 @@ void emptyD();
 void countFrame();
 uint anyInput();
 inline void appendText(char *, uint, const char *);
+// an empty text with room for n characters and the 0 behind them
+inline char *newText(uint n) { return new char[n + 1](); }
 inline void saveSettings();
 inline bool locatePen(ScreenPart &, int);
 inline void playWord(Voice *, char *);

@@ -143,6 +143,8 @@ int main(void)
   BACKGROUND_SUB.bg3_rotation.hdx = 0x100;
   BACKGROUND_SUB.bg3_rotation.vdx = 0;
   BACKGROUND_SUB.bg3_rotation.vdy = 0x100;
+  voice = new Voice;
+  spokenWord = newText(0x80);
   dictionary = new DsDictionary;
   dictionary->openAll();
   App screen;

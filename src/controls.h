@@ -27,9 +27,9 @@ public:
     void close() { answer = -1; lastAnswer = -1; Widget::hide(); }
     inline void hide();
     u8 unusedA, unusedB, unusedC;
-    s16 answer, lastAnswer;    // -1: nothing touched
-    Widget *owner;
-    char name[0x80];           // what is asked about: the file to open
+    s16 answer = 0, lastAnswer = 0;  // -1: nothing touched
+    Widget *owner = 0;
+    char name[0x80] = {};      // what is asked about: the file to open
     inline void touchBars();
     inline void takeTouch();
     inline void askFileName(char *s);
@@ -49,13 +49,13 @@ public:
         heldFrames = 0;
     }
     void dragScrollBar();
-    int pos;                   // the position in the text
-    int total;                 // its length
-    short thumb;               // the thumb's y in pixels
-    Widget *target;            // the label it scrolls
-    bool canHold;
-    bool held;                 // not drawn again while the pen is on it
-    u8 heldFrames;
+    int pos = 0;               // the position in the text
+    int total = 0;             // its length
+    short thumb = 0;           // the thumb's y in pixels
+    Widget *target = 0;        // the label it scrolls
+    bool canHold = false;
+    bool held = false;         // not drawn again while the pen is on it
+    u8 heldFrames = 0;
     bool isHeld() { return held; }
     inline void setPos(int p);
     inline void draw();
@@ -73,7 +73,7 @@ public:
         keepFocus = false;
         pickedFirst = false;
     }
-    virtual int place() {}
+    virtual int place() { return 0; }   // where the text shown begins in its file
     inline void putText(const char *s);
     void insertChar(u8 c);
     void caretMoved();
@@ -89,15 +89,15 @@ public:
     void drawAll() { drawLabel(this); }      // the frame, the text and the scroll bar
     // a hidden label draws nothing
     void draw() { if (visible) drawAll(); }
-    bool pressed;              // set by a long press
-    ScrollBar *scrollBar;
-    bool hasScrollBar;
-    Selection *selection;      // its selection
-    bool hasSelection;
-    bool editable;
-    u8 caretOffset;            // columns added to the caret
-    bool keepFocus;            // takes touches outside its rectangle
-    bool pickedFirst;
+    bool pressed = false;      // set by a long press
+    ScrollBar *scrollBar = 0;
+    bool hasScrollBar = false;
+    Selection *selection = 0;  // its selection
+    bool hasSelection = false;
+    bool editable = false;
+    u8 caretOffset = 0;        // columns added to the caret
+    bool keepFocus = false;    // takes touches outside its rectangle
+    bool pickedFirst = false;
     // editing at the caret (textEnd)
     inline void backspace();
     inline void del();
@@ -121,7 +121,7 @@ class WordList : public Label {
 public:
     WordList(u8 x0, u8 x1, u8 y0, u8 y1);
 
-    StringList *words;
+    StringList *words = 0;
     void load(const StringStore &saved) { words->newestFirst = true; styled = true; memcpy(words->store, &saved, sizeof saved); }   // a list as the settings keep it
     inline void showWords();
     inline void refill();
@@ -133,16 +133,16 @@ class FileBrowser : public Widget {
 public:
     FileBrowser(u8 x0, u8 x1, u8 y0, u8 y1);
     void listDirectory();
-    char *directory, *message, *unusedText, *fileName, *error, *unusedText2, *question, *lastDirectory;  // 0x100 bytes each
-    DIR *dir;
+    char *directory = 0, *message = 0, *unusedText, *fileName = 0, *error = 0, *unusedText2, *question = 0, *lastDirectory = 0;  // 0x100 bytes each
+    DIR *dir = 0;
     char unusedBytes1[4];
-    dirent *entry;             // the one read last
+    dirent *entry = 0;         // the one read last
     char unusedBytes2[4];
-    Label *directoryList, *fileList;  // the two halves
-    char *path;
-    bool wentUp;
+    Label *directoryList = 0, *fileList = 0;  // the two halves
+    char *path = 0;
+    bool wentUp = false;
     StringList directories, files;
-    AskBox *ask;
+    AskBox *ask = 0;
     inline void clear();
     inline void setPath(char *s);
     inline void setName(char *s);
@@ -155,19 +155,19 @@ public:
 class TextView : public Label {
 public:
     TextView(u8 x0, u8 x1, u8 y0, u8 y1);
-    FILE *file;                // the text shown block by block
-    int size;
-    int filePos;               // where the block starts
+    FILE *file = 0;            // the text shown block by block
+    int size = 0;
+    int filePos = 0;           // where the block starts
     virtual int place() { return filePos; }
     void openText(const char *path, int start);
     void drawPosition(int blank);
     virtual void scrollBack();
     virtual void scrollOn();
     virtual void showFrom(int to);
-    char *block;
-    u16 blockSize;
-    u8 cornerColumn;           // 0x17 with the corner of the top screen erased
-    bool isOpen;
+    char *block = 0;
+    u16 blockSize = 0;
+    u8 cornerColumn = 0;       // 0x17 with the corner of the top screen erased
+    bool isOpen = false;
     inline void readBlock(int pos);
     inline void moveBar();
     inline void moved();
@@ -182,11 +182,11 @@ public:
     IconBar(u8 x0, u8 x1, u8 y0, u8 y1, u8 a, u8 b);
     void drawIcons();
     char unusedBytes3[4];
-    Frames *images;            // the first one is not drawn, only its line
+    Frames *images = 0;        // the first one is not drawn, only its line
     Frames::iterator it;       // the drawing loops' iterator
-    u8 column, taken, hover, unusedIcon;  // the icon tapped (0xFF: none), the last one taken, the one under the stylus
-    u8 w, h;                   // size of an image in pixels
-    u16 lineColor;
+    u8 column = 0, taken = 0, hover = 0, unusedIcon;  // the icon tapped (0xFF: none), the last one taken, the one under the stylus
+    u8 w = 0, h = 0;           // size of an image in pixels
+    u16 lineColor = 0;
     void show() { visible = true; drawIcons(); }
     inline void setVisible(bool v);
     void add(u16 *picture) { images->insert(images->end(), picture); }
@@ -207,21 +207,21 @@ public:
     void handleKeys();
     void show() { visible = true; drawKeyboard(); }
     void setVisible(bool v) { visible = v; if (v) drawKeyboard(); else eraseBox(); }
-    Key *rows[5];              // the first page
-    Key *rows2[5];             // the second page
-    u8 count[5];               // keys in each row
-    u8 n, i;                   // keys in the row tapped; the key after the one tapped
-    u8 count2[5];
-    short ch;                  // the character or command of the last key
-    short last;                // the one taken last
-    Key *row;                  // the row tapped
-    bool shift;
-    bool tapped;
-    bool page2;
-    Label *field;              // the text that is edited
+    Key *rows[5] = {};         // the first page
+    Key *rows2[5] = {};        // the second page
+    u8 count[5] = {};          // keys in each row
+    u8 n = 0, i = 0;           // keys in the row tapped; the key after the one tapped
+    u8 count2[5] = {};
+    short ch = 0;              // the character or command of the last key
+    short last = 0;            // the one taken last
+    Key *row = 0;              // the row tapped
+    bool shift = false;
+    bool tapped = false;
+    bool page2 = false;
+    Label *field = 0;          // the text that is edited
     inline bool hit();
     int take() { last = ch; ch = -1; return last; }
-    u8 rowHeight;              // in tiles
+    u8 rowHeight = 0;          // in tiles
     inline void clearField();
 };
 
@@ -233,7 +233,7 @@ public:
         taken = 0xff;
         color = 0;
     }
-    u8 icon, taken;            // the icon tapped (0xFF: none), the last one taken
+    u8 icon = 0, taken = 0;    // the icon tapped (0xFF: none), the last one taken
     int take() { taken = icon; icon = 0xff; return taken; }
     inline void tick();
     inline void copyImage(const u16 *img, int x, int y, int w, int h);
@@ -246,20 +246,20 @@ class ReaderPage : public Widget {
 public:
     ReaderPage(u8 x0, u8 x1, u8 y0, u8 y1);
 
-    TextView *view;
-    IconBar *menu, *wordBar, *readBar;  // icon bars
-    Label *fileName;
-    u8 icon;
-    char *word1, *word2, *word3, *lineWord, *word, *lastWord, *selected;
-    bool openLast, openAtStart;
+    TextView *view = 0;
+    IconBar *menu = 0, *wordBar = 0, *readBar = 0;  // icon bars
+    Label *fileName = 0;
+    u8 icon = 0;
+    char *word1 = 0, *word2 = 0, *word3 = 0, *lineWord = 0, *word = 0, *lastWord = 0, *selected = 0;
+    bool openLast = false, openAtStart = false;
     int unusedA, unusedB;
-    MainScreen *owner;
-    bool full[2];              // an array: cleared in a loop
-    Label *passedTitle, *passedText;
-    bool showsDictionary, showsHistory;
-    Label *meaning, *title;
-    FileBrowser *browser;
-    WordList *phrases, *words;
+    MainScreen *owner = 0;
+    bool full[2] = {};         // an array: cleared in a loop
+    Label *passedTitle = 0, *passedText = 0;
+    bool showsDictionary = false, showsHistory = false;
+    Label *meaning = 0, *title = 0;
+    FileBrowser *browser = 0;
+    WordList *phrases = 0, *words = 0;
     inline void hide();
     inline void redraw();
 
@@ -275,16 +275,16 @@ class DictionaryPage : public Widget {
 public:
     DictionaryPage(u8 x0, u8 x1, u8 y0, u8 y1);
 
-    KeyPad *keys;              // the keyboard
-    short key;                 // the keyboard's last key
-    IconBar *menu, *upperBar, *lowerBar;  // icon bars
-    u8 icon;                   // the icon tapped last
-    MainScreen *owner;
-    bool keysHidden, startAnew;
-    char *lastWord, *lastPicked;
-    WordList *matches, *history;
-    Label *input, *meaning;
-    bool passText;
+    KeyPad *keys = 0;          // the keyboard
+    short key = 0;             // the keyboard's last key
+    IconBar *menu = 0, *upperBar = 0, *lowerBar = 0;  // icon bars
+    u8 icon = 0;               // the icon tapped last
+    MainScreen *owner = 0;
+    bool keysHidden = false, startAnew = false;
+    char *lastWord = 0, *lastPicked = 0;
+    WordList *matches = 0, *history = 0;
+    Label *input = 0, *meaning = 0;
+    bool passText = false;
     inline void hide();
     inline void show(bool v);
     inline void setVisible(bool v);

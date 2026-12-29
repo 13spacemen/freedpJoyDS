@@ -90,7 +90,7 @@ inline void JoypadPage::showUrl()
 }
 inline void JoypadPage::showControls()
 {
-  if (net->connected[slot]) {
+  if (net->isConnected(slot)) {
     keys->hide();
     keys->drawKeyboard();
     mouse->show();
@@ -166,10 +166,11 @@ inline void Rec::play()
 {
   if (!playing && !recording) {
     if (!remote) {
-      playing = true;
       fp = fopen(file, "rb");
+      if (!fp) return;                     // nothing recorded yet
+      playing = true;
       if (fread(&nextFrame, 1, 4, fp) == 4) fread(cmd, 1, 3, fp);
-      else { playing = false; fclose(fp); }
+      else { playing = false; closeFile(); }
       frame = 0;
       label->color = 0x3e0;
       if (name[0] == '1') playFlag[0] = true;
@@ -336,7 +337,8 @@ inline void Net::connectWifi()
 }
 inline void Net::connectTcp(int slot, char *host, int port)
 {
-  hostent *h = (hostent *)gethostbyname(host);
+  hostent *h = host ? (hostent *)gethostbyname(host) : 0;
+  if (!h) { show("can't connect server"); return; }
   show("creating socket");
   tcp[slot] = socket(AF_INET, SOCK_STREAM, 0);
   addr[slot].sin_family = AF_INET;
@@ -348,7 +350,10 @@ inline void Net::connectTcp(int slot, char *host, int port)
     connected[slot] = true;
     show("connected");
   }
-  else show("can't connect server");
+  else {
+    closesocket(tcp[slot]);
+    show("can't connect server");
+  }
 }
 inline void Net::openUdp(int slot)
 {
@@ -360,10 +365,10 @@ inline void JoypadPage::connectServer(const char *)      // the argument (a labe
   if (slot > 8) return;
   net->connectWifi();
   sendNeutral();
-  if (!net->connected[slot]) {
+  if (!net->isConnected(slot)) {
     splitResult = net->splitUrl(scheme, host, path, port, url->buf);
     net->connectTcp(slot, host, port);
-    net->openUdp(slot);
+    if (net->connected[slot]) net->openUdp(slot);
     showControls();
     if (slot == 0) strncpy(settings.url0, url->buf, 0x20);
     else if (slot == 1) strncpy(settings.url1, url->buf, 0x20);
@@ -424,7 +429,7 @@ inline void JoypadPage::sendMouse(short x, short y, int left)
 // reads the buttons and sticks and sends what changed
 inline void JoypadPage::sendInput()
 {
-  if (!net->connected[slot]) return;
+  if (!net->isConnected(slot)) return;
   bool l = left, r = right;
   scanKeys();
   padUp = false; padDown = false; padLeft = false; padRight = false; keyY = false; keyX = false; keyB = false; keyA = false;
@@ -564,8 +569,9 @@ inline void Rec::record()
 {
   if (recording < 1) {
     if (remote < 1) {
-      recording = true;
       fp = fopen(file, "wb");
+      if (!fp) return;                     // no card, or it is full
+      recording = true;
       frame = 0;
       label->color = 0x1f;
     }
@@ -582,6 +588,11 @@ inline void Rec::record()
 }
 inline void Net::close(int slot)
 {
+  if (slot == 9) {
+    for (int i = 0; i < 4; i++) if (connected[i]) close(i);
+    return;
+  }
+  if (!connected[slot]) return;
   shutdown(tcp[slot], 0);
   closesocket(tcp[slot]);
   closesocket(udp[slot]);

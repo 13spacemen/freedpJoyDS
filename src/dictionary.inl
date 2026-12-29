@@ -37,11 +37,11 @@ inline void Dictionary::loadIndex(const char *name, FILE **pf, uint size, int **
   appendText(line, 0x100, name);
   f = fopen(line, "rb");
   if (f) {
-    starts = new int[n];
+    starts = new int[n]();
     appendLog(log, "\n");
     appendLog(log, name);
     log[strlen(log) - 4] = 0;
-    buf = new char[size];
+    buf = newText(size);
     readIndex(f, buf, size, starts, n);
     appendLog(log, "\n   idx [/]");
     sprintf(line, " %dwords", count);
@@ -130,8 +130,8 @@ inline int Dictionary::searchEntry(char *key, int *index, char *buf, int count)
   int hi = count, lo = 0, mid, res = -1;
   do {
     mid = (lo + hi) / 2;
-    readEntry(index[mid], len, buf);
-    int r = __builtin_strcasecmp(entry.word, key);
+    int r = 1;                           // behind the last word
+    if (mid < count) { readEntry(index[mid], len, buf); r = __builtin_strcasecmp(entry.word, key); }
     int l = lo, h = hi;
     if (r < 0) l = mid + 1;
     else if (r > 0) h = mid - 1;
@@ -166,7 +166,7 @@ inline void Dictionary::addEntriesFrom(char *key, int *index, char *buf, int cou
 {
   readEntry(index[j], strlen(key), buf);
   bool room = true;
-  while (__builtin_strcasecmp(entry.word, key) == 0 && j <= count && room) {
+  while (__builtin_strcasecmp(entry.word, key) == 0 && j < count && room) {
     room = addEntry(index[j], buf);
     readEntry(index[j], strlen(key), buf);
     j++;
@@ -186,7 +186,7 @@ inline int Dictionary::longestWord(char *key, int *index_, char *buf, uint count
 {
   uint *index = (uint *)index_;
   int count = (int)count_;
-  char word[0x80];
+  char word[0x81] = {};
   strncpy(word, key, 1);
   word[1] = 0;
   int lo = 0, hi = count;
@@ -196,8 +196,8 @@ inline int Dictionary::longestWord(char *key, int *index_, char *buf, uint count
   bool stop = false;
   do {
     mid = (lo + hi) / 2;
-    parse(index[mid], 1, buf);
-    r = __builtin_strcasecmp(entry.word, word);
+    r = 1;                               // behind the last word
+    if (mid < count) { parse(index[mid], 1, buf); r = __builtin_strcasecmp(entry.word, word); }
     if (r < 0) lo = mid + 1;
     else if (r > 0) hi = mid - 1;
     else res = mid;
@@ -259,7 +259,7 @@ inline void Dictionary::splitText(char *s, bool everyLetter)
     int len = 0;
     *line = 0;
     int j = 0;
-    do { line[j] = s[i + j]; j++; } while (i + j < n);
+    do { line[j] = s[i + j]; j++; } while (i + j < n && j < 0xff);
     line[j] = 0;
     if (*line < 0x7f) {
       if ((mode == 0 || mode == 1) && lexitronIndex) {
@@ -285,11 +285,16 @@ inline void Dictionary::splitText(char *s, bool everyLetter)
   }
 }
 
+static bool endsWith(const char *word, const char *ending)
+{
+  int n = strlen(word) - strlen(ending);
+  return n >= 0 && strcasecmp(word + n, ending) == 0;
+}
 // looks a word up, then without its English ending
 inline int Dictionary::findWord(char *key, int *index, char *buf, int count, char stem_)
 {
   bool stem = stem_;
-  char word[0x80];
+  char word[0x81] = {};
   bool s = false, d = false, es = false, ed = false, ies = false, ied = false, ing = false, inge = false, ion = false, ione = false, er = false, or_ = false, bang = false, dot = false;
   strncpy(word, key, 0x80);
   uint hi, lo;
@@ -303,8 +308,8 @@ inline int Dictionary::findWord(char *key, int *index, char *buf, int count, cha
     hi = count;
     do {
       mid = ((int)lo + (int)hi) / 2;
-      parse(index[mid], 0, buf);
-      int r = __builtin_strcasecmp(entry.word, word);
+      int r = 1;                         // behind the last word
+      if (mid < count) { parse(index[mid], 0, buf); r = __builtin_strcasecmp(entry.word, word); }
       if (r < 0) lo = mid + 1;
       else if (r > 0) hi = mid - 1;
       else { res = mid; continue; }
@@ -314,21 +319,21 @@ inline int Dictionary::findWord(char *key, int *index, char *buf, int count, cha
     if (res >= 0) return res;
     if (stem) {
       strncpy(word, key, 0x80);
-      int len = strlen(word);
-      if ((word[len - 1] == 's' || word[len - 1] == 'S') && !s) { word[len - 1] = 0; s = true; again = true; }
-      else if (word[len - 1] == '.' && !dot) { word[len - 1] = 0; dot = true; again = true; }
-      else if (word[len - 1] == '!' && !bang) { word[len - 1] = 0; bang = true; again = true; }
-      else if ((word[len - 1] == 'd' || word[len - 1] == 'D') && !d) { word[len - 1] = 0; d = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 's' || word[len - 1] == 'S') && !es) { word[len - 2] = 0; es = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'r' || word[len - 1] == 'R') && !er) { word[len - 2] = 0; er = true; again = true; }
-      else if ((word[len - 2] == 'o' || word[len - 2] == 'O') && (word[len - 1] == 'r' || word[len - 1] == 'R') && !or_) { word[len - 2] = 0; or_ = true; again = true; }
-      else if ((word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'd' || word[len - 1] == 'D') && !ed) { word[len - 2] = 0; ed = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 's' || word[len - 1] == 'S') && !ies) { word[len - 3] = 'y'; word[len - 2] = 0; ies = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'e' || word[len - 2] == 'E') && (word[len - 1] == 'd' || word[len - 1] == 'D') && !ied) { word[len - 3] = 'y'; word[len - 2] = 0; ied = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'n' || word[len - 2] == 'N') && (word[len - 1] == 'g' || word[len - 1] == 'G') && !ing) { word[len - 3] = 0; ing = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'n' || word[len - 2] == 'N') && (word[len - 1] == 'g' || word[len - 1] == 'G') && !inge) { word[len - 3] = 'e'; word[len - 2] = 0; inge = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'o' || word[len - 2] == 'O') && (word[len - 1] == 'n' || word[len - 1] == 'N') && !ion) { word[len - 3] = 0; ion = true; again = true; }
-      else if ((word[len - 3] == 'i' || word[len - 3] == 'I') && (word[len - 2] == 'o' || word[len - 2] == 'O') && (word[len - 1] == 'n' || word[len - 1] == 'N') && !ione) { word[len - 3] = 'e'; word[len - 2] = 0; ione = true; again = true; }
+      char *end = word + strlen(word);
+      if (endsWith(word, "s") && !s) { end[-1] = 0; s = true; again = true; }
+      else if (endsWith(word, ".") && !dot) { end[-1] = 0; dot = true; again = true; }
+      else if (endsWith(word, "!") && !bang) { end[-1] = 0; bang = true; again = true; }
+      else if (endsWith(word, "d") && !d) { end[-1] = 0; d = true; again = true; }
+      else if (endsWith(word, "es") && !es) { end[-2] = 0; es = true; again = true; }
+      else if (endsWith(word, "er") && !er) { end[-2] = 0; er = true; again = true; }
+      else if (endsWith(word, "or") && !or_) { end[-2] = 0; or_ = true; again = true; }
+      else if (endsWith(word, "ed") && !ed) { end[-2] = 0; ed = true; again = true; }
+      else if (endsWith(word, "ies") && !ies) { end[-3] = 'y'; end[-2] = 0; ies = true; again = true; }
+      else if (endsWith(word, "ied") && !ied) { end[-3] = 'y'; end[-2] = 0; ied = true; again = true; }
+      else if (endsWith(word, "ing") && !ing) { end[-3] = 0; ing = true; again = true; }
+      else if (endsWith(word, "ing") && !inge) { end[-3] = 'e'; end[-2] = 0; inge = true; again = true; }
+      else if (endsWith(word, "ion") && !ion) { end[-3] = 0; ion = true; again = true; }
+      else if (endsWith(word, "ion") && !ione) { end[-3] = 'e'; end[-2] = 0; ione = true; again = true; }
     }
   } while (again);
   return res;

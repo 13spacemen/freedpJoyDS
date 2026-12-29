@@ -2,8 +2,6 @@
 // so globals are *defined* here, in the order of their addresses.
 #pragma once
 #include <nds.h>
-bool soundFlag0;               // set/cleared around sound playback
-bool soundFlag1;
 touchPosition touch;           // touchRead's argument
 struct Cursor {
     u16 x0, y0, w, h;          // set once by main: 0, 0, 0x100, 0x180

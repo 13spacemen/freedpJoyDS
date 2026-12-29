@@ -1,15 +1,7 @@
 
 
 // timer interrupt while a sound plays: the buffer is done
-void speechTimer(void)
-{
-  soundPlayed = true;
-  if (soundFlag0) soundFlag1 = true;
-  if (!soundFlag1) return;
-  timerStop(0);
-  soundDisable();
-  return;
-}
+void speechTimer() { soundPlayed = true; }
 
 // a vertical line in the bitmap
 static void drawColumn(Widget *w, int x, int y0, int y1, int color)
@@ -177,9 +169,8 @@ inline void Dictionary::parse(int start, u16 len, char *buf)
     entry.len += (u8)buf[pos + 6] << 16;
     entry.len += (u8)buf[pos + 7] << 8;
     entry.len += (u8)buf[pos + 8];
-  } else {
-    entry.word[len] = 0;
   }
+  else if (len < 0x80) entry.word[len] = 0;
 }
 void Dictionary::parseEntry(int pos, char *buf) { parse(pos, 0, buf); }
 
