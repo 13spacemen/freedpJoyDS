@@ -80,52 +80,33 @@ inline void Console::useBottom(Canvas *screen)      // the canvas is set by the 
   px = screen->px;
 }
 // Draws one 8x16 character: with its paper, or (`over`) over what is there, which keeps what is already drawn in the text colour.
-inline void Console::glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under, bool over)
+inline void Console::glyph(int cx, u8 cy, int c, const u8 *font, u16 fg, u16 bg, bool under, bool over)
 {
   int x0 = cw * cx + xOff, y0 = ch * cy + yOff;
-  int x1 = x0 + cw, y1 = y0 + ch - 1;
+  const u8 *rows = font + c * 16;
 
-  for (int i = 0; i < 8; i++) {
-    u16 v = font[c];
-    for (int b = 0; b < 8; b++) upper[i][b] = (v & (1 << b)) >> b;
-    c++;
-    v = font[c];
-    for (int b = 0; b < 8; b++) lower[i][b] = (v & (1 << b)) >> b;
-    c++;
-  }
-  int mid = y0 + (y1 - y0) / 2;
-  for (int x = x0; x < x1; x++) {
-    int k = 0;
-    for (int y = y0; y <= y1; y++) {
-      if (y == mid + 1) k = 0;
-      if (y <= mid) { if (!upper[x - x0][k]) pixelColor = bg; else pixelColor = fg; }
-      else { if (!lower[x - x0][k]) pixelColor = bg; else pixelColor = fg; }
-      k++;
-      if (over) {
-        u16 p;
-        if (canvas->px[y * 256 + x] == (u16)(fg | 0x8000) || pixelColor == fg) p = fg | 0x8000;
-        else p = pixelColor | 0x8000;
-        canvas->px[y * 256 + x] = p;
-        if (y == y1 && under) {
-          if (p == 0x8000 || (u16)(pixelColor | 0x8000) == 0x8000) canvas->px[y * 256 + x] = 0x8000;
-          else canvas->px[y * 256 + x] = fg | 0x8000;
-        }
-      } else {
-        if (y == y1 && under) canvas->px[y * 256 + x] = fg | 0x8000;
-        else canvas->px[y * 256 + x] = pixelColor | 0x8000;
+  for (int x = 0; x < cw; x++)
+    for (int y = 0; y < ch; y++) {
+      int i = (y0 + y) * 256 + x0 + x;
+      pixelColor = rows[y] >> x & 1 ? fg : bg;
+      u16 p = pixelColor | 0x8000;
+      if (over && canvas->px[i] == (u16)(fg | 0x8000)) p = fg | 0x8000;
+      if (y == ch - 1 && under) {
+        bool black = over && (p == 0x8000 || (u16)(pixelColor | 0x8000) == 0x8000);
+        p = black ? 0x8000 : fg | 0x8000;
       }
-      lastPixel = y * 256 + x;
+      canvas->px[i] = p;
+      lastPixel = i;
     }
-  }
 }
 static inline bool isLatin(u8 c) { if (c >= 0x20 && c <= 0x7e) return true; return false; }
 static inline bool isThai(u8 c) { if (c >= 0xa1 && c <= 0xfb) return true; return false; }
 inline void Widget::putChar(u8 cx, u8 cy, u8 c, u16 fg, u16 bg, bool under)
 {
   int i;
-  if (isLatin(c)) { font = latinFont; i = (c - 0x20) * 17 + 1; }
-  else if (isThai(c)) { font = thaiFont; i = (c - 0xa1) * 17 + 1; }
-  else i = 0;
+  if (isLatin(c)) { font = latinTiles; i = c - 0x20; }
+  else if (isThai(c)) { font = thaiTiles; i = c - 0xa1; }
+  else { font = latinTiles; i = 0; }
   glyph(cx, cy, i, font, fg, bg, under);
 }
 // characters a..b-1 of the top screen's line 11 blanked
@@ -249,7 +230,7 @@ inline void MainScreen::showPage(u8 p, const u16 *a, const u16 *b, const u16 *c)
   page = p;
   if (p != 0) fill(p);
 }
-inline void MainScreen::setPage(u8 p) { showPage(p, pageTextIcon, pageDictionaryIcon, pageJoypadIcon); }
+inline void MainScreen::setPage(u8 p) { showPage(p, pageTextBitmap, pageDictionaryBitmap, pageJoypadBitmap); }
 // shows the start page
 void MainScreen::showStartPage()
 {
@@ -258,7 +239,7 @@ void MainScreen::showStartPage()
   log->show();
   about->show();
   icons->visible = true;
-  icons->drawImages(pageTextIcon, pageDictionaryIcon, pageJoypadIcon);
+  icons->drawImages(pageTextBitmap, pageDictionaryBitmap, pageJoypadBitmap);
   bar->show();
   readerPage->setVisible(0);
   dictionaryPage->show(false);

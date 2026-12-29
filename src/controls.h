@@ -189,8 +189,8 @@ public:
     u16 lineColor = 0;
     void show() { visible = true; drawIcons(); }
     inline void setVisible(bool v);
-    void add(u16 *picture) { images->insert(images->end(), picture); }
-    inline void setPicture(u16 *picture);  // for a bar with one picture
+    void add(const u16 *picture) { images->insert(images->end(), picture); }
+    inline void setPicture(const u16 *picture);  // for a bar with one picture
     int take() { taken = column; column = 0xff; return taken; }
     void tapIcons();
 };

@@ -48,13 +48,13 @@ void Selection::markRows(int x0, int x1, int y0, int y1, char on)
 }
 
 // draws one 8x16 character over what is there
-void drawCharOver(Console &console, int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under)
+void drawCharOver(Console &console, int cx, u8 cy, int c, const u8 *font, u16 fg, u16 bg, bool under)
 {
   console.glyph(cx, cy, c, font, fg, bg, under, true);
 }
 
 // draws one 8x16 character with its background
-void drawChar(Console &console, int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under)
+void drawChar(Console &console, int cx, u8 cy, int c, const u8 *font, u16 fg, u16 bg, bool under)
 {
   console.glyph(cx, cy, c, font, fg, bg, under);
 }

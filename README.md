@@ -5,13 +5,13 @@ C++ source of **edpJoyDS 0.7.1**, a Nintendo DS homebrew program by edicpop, rec
 edpJoyDS makes a DS a wireless controller for a PC: joystick, mouse and keys. It is also a reader for text files, with an
 English-Thai dictionary that can speak the words.
 
-This is an unofficial reconstruction, not the author's own source.
+This is an unofficial reconstruction, not the author's own source. This branch also fixes bugs of the released program; the commit messages list them.
 
 ## Branches
 
 | Branch | Contents |
 |---|---|
-| **`master`** (this branch) | The source for further development. One compiler builds everything. The result is not the released file, and it will move away from it as the program changes. |
+| **`master`** (this branch) | The source for further development. It builds with the current devkitPro tools. The result is not the released file, and it moves away from it as the program changes. |
 | [`bitperfect`](../../tree/bitperfect) | Kept as the reference. It builds the released file bit for bit (SHA-1 `31b40ceb272228dbd74b77d50a0e12cb0c308d11`), which takes four compilers. |
 
 ## What it does
@@ -26,28 +26,19 @@ The server that runs on the PC is a separate program by the same author and not 
 
 ## Building
 
-You need Windows and [Python](https://www.python.org/) 3. The libraries are in the repository; the compiler is not.
+You need [devkitPro](https://devkitpro.org/wiki/Getting_Started) with its Nintendo DS tools: choose "NDS Development" in the Windows installer, or
+install the package group `nds-dev` with its `pacman`. Then, in the repository's folder:
 
-1. Clone this repository.
-2. Download [`devkitARM_r45-win32.exe`](https://wii.leseratte10.de/devkitPro/devkitARM/r45%20%282015%29/) (18 MB). Its makers no longer offer this version; the link leads to an
-   archive that keeps it.
-3. In the repository's folder, unpack it into `toolchain`. It is a self-extracting archive, and Windows' own `tar` can open it:
+    make
 
-       mkdir toolchain
-       tar -xf %USERPROFILE%\Downloads\devkitARM_r45-win32.exe -C toolchain
+The result is `edpJoyDS.nds`. `make clean` removes what was built.
 
-4. Build. The result is `out\edpJoyDS.nds`.
-
-       python build.py
-
-The commands are for the Command Prompt. `python build.py --clean` removes `build/` and `out/`. To keep the compiler elsewhere, set the
-environment variable `EDPJOY_TOOLCHAIN` to the folder that has `devkitARM` in it.
-
-The SHA-256 of the download is `dac5d1c66eccacdba7c01817c3870cf9bd14396a6807689812ad1cec36039c11`. The build has not been tried on a DS yet.
+Tried with devkitARM r68 (GCC 16.1), libnds 2.0.2, calico 1.2.0, dswifi 2.1.0 and libfat 2.1.0. Tested in the emulator melonDS 1.1 with its
+JIT recompiler switched off (with it, programs made with these tools stay blank there); not tried on a DS yet.
 
 ## Running
 
-Copy `edpJoyDS.nds` to a flash card. The program keeps its files in `/edicpop/` on the card:
+Copy `edpJoyDS.nds` to a flash card, or open it in an emulator that has an SD card. The program keeps its files in `/edicpop/` on the card:
 
 | File | What for |
 |---|---|
@@ -68,11 +59,11 @@ The dictionary and the sounds are not included here. The author's site is <https
 | `src/reader.inl`, `text_view.inl` | the text reader and its file browser |
 | `src/dictionary.*`, `translate.inl`, `string_list.h`, `speech.inl` | looking up words, their history, speaking them |
 | `src/widget.*`, `controls.h`, `label.inl`, `icon_bar.inl`, `keyboard.inl` | what the pages are made of |
-| `src/drawing.inl`, `glyph.inl`, `scroll.inl`, `widget_scroll.inl`, `label_show.inl`, `touch.inl` | drawing, scrolling, the pen |
-| `src/nitrofs.*` | eris's file system driver, v0.8 |
-| `gfx/` | pictures and fonts as PNG; the build converts them. To change one, edit the PNG. `gfx/unused/` is in the program but never shown |
-| `third_party/` | the libraries: zlib 1.2.5 and Tremor (low memory branch) as source; libnds 1.5.10, dswifi 0.3.17, libfat 1.0.14 and default_arm7 0.5.27 as devkitPro released them, without the parts that are not needed |
-| `build.py`, `scripts/` | the build |
+| `src/drawing.inl`, `widget_scroll.inl`, `label_show.inl`, `touch.inl` | drawing, scrolling, the pen |
+| `src/nitrofs.*` | eris's file system driver, v0.8, for the sound files |
+| `gfx/` | pictures and fonts as PNG; the build converts them with grit. To change one, edit the PNG. The program does not use what is in `gfx/unused/` |
+| `third_party/` | zlib 1.2.5 and Tremor (low memory branch), as source |
+| `Makefile` | the build |
 | `docs/` | the network protocol |
 
 ## About the source
@@ -83,8 +74,7 @@ The names of functions and variables are ours; the texts on the screen are the a
 
 - **edicpop** wrote edpJoyDS and drew its pictures. The program, pictures, fonts and texts are the author's work.
 - **eris** wrote nitrofs.
-- The libraries in `third_party/` have their own licences, each in its folder: **zlib** (in `zlib.h`), **Tremor** (`COPYING`), **libnds**,
-  **dswifi**, **libfat** (in `fat.h`), and **default_arm7**, which contains maxmod.
+- The libraries in `third_party/` have their own licences: **zlib** (in `zlib.h`) and **Tremor** (`COPYING`).
 - The word list the program uses is adapted from **LEXiTRON** by NECTEC.
 
 No licence of the author's for edpJoyDS is known, so this repository has none for `src/` and `gfx/` and grants no rights to them.

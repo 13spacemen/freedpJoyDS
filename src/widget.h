@@ -6,7 +6,7 @@
 #include "globals.h"
 
 // pictures, 32x32 in 15-bit colour
-typedef std::vector<u16 *> Frames;
+typedef std::vector<const u16 *> Frames;
 // a style: the characters from..to of a text, their underline and colours
 struct Style { short unused; int from, to; bool underline; short fg, bg; };
 typedef std::vector<Style> StyleList;
@@ -64,9 +64,8 @@ public:
     u16 pixelColor = 0;        // colour of the last pixel
     int lastPixel = 0;         // its index
     u8 cw = 0, ch = 0;         // character size
-    u8 upper[8][8] = {}, lower[8][8] = {};  // the character unpacked, [column][row]
     Console() { cw = 8; ch = 16; }
-    inline void glyph(int cx, u8 cy, short c, const u16 *font, u16 fg, u16 bg, bool under, bool over = false);
+    inline void glyph(int cx, u8 cy, int c, const u8 *font, u16 fg, u16 bg, bool under, bool over = false);
     inline void useTop(Canvas *screen = &topScreen);
     inline void useBottom(Canvas *screen = bottomScreen);  // the canvas is left to the caller
 };
@@ -127,7 +126,7 @@ public:
     void scrollTextDown();
     char *copyCells(u8 x0, u8 x1, u8 y0, u8 y1);
     void pickWord(u8 y, u8 x, int one);
-    const u16 *font = 0;           // the glyphs of the character drawn last
+    const u8 *font = 0;           // the glyphs of the character drawn last
     u16 bufSize = 0;           // room in the text buffer
     short *lineLen = 0;        // characters in each line on the screen
     char *oldBuf = 0;          // the text before a character was inserted

@@ -1,4 +1,3 @@
 build/
-out/
-toolchain/
-__pycache__/
+*.elf
+*.nds

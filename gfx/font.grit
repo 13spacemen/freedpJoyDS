@@ -1,0 +1,11 @@
+# how grit turns the font sheets into rows of bits: 8x16 characters, one byte a row
+
+# tiles, two of them one above the other for a character
+-gt
+-gB1
+-gu8
+-Mw1
+-Mh2
+
+# no palette
+-p!

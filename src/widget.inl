@@ -242,8 +242,8 @@ inline void Widget::putCharOver(u8 cx, u8 cy, u8 c, u16 fg, u16 bg, bool under)
 {
   int i;
   if (!isLatin(c) && !isThai(c)) i = 0;
-  else if (isThai(c)) { font = thaiFont; i = (c - 0xa1) * 17 + 1; }
-  else { font = latinFont; i = (c - 0x20) * 17 + 1; }
+  else if (isThai(c)) { font = thaiTiles; i = c - 0xa1; }
+  else { font = latinTiles; i = isLatin(c) ? c - 0x20 : 0; }
   glyph(cx, cy, i, font, fg, bg, under, true);
 }
 inline void Widget::stepBackMark() {
@@ -280,15 +280,15 @@ inline void Widget::drawText()
     if (c == 1) {
       pos++;
       if (buf[pos] == 1) {
-        drawChar(*this, cx, cy, 0x23, symbolsFont, 0x3def, 0x7fff, false);
+        drawChar(*this, cx, cy, 2, symbolsTiles, 0x3def, 0x7fff, false);
         advanceCell(1);
-        drawChar(*this, cx, cy, 0x34, symbolsFont, 0x3def, 0x7fff, false);
+        drawChar(*this, cx, cy, 3, symbolsTiles, 0x3def, 0x7fff, false);
         advanceCell(1);
       }
       else if (buf[pos] == 2) {
-        drawChar(*this, cx, cy, 0x45, symbolsFont, 0x3def, 0x7fff, false);
+        drawChar(*this, cx, cy, 4, symbolsTiles, 0x3def, 0x7fff, false);
         advanceCell(2);
-        drawChar(*this, cx, cy, 0x56, symbolsFont, 0x3def, 0x7fff, false);
+        drawChar(*this, cx, cy, 5, symbolsTiles, 0x3def, 0x7fff, false);
         advanceCell(2);
       }
     }

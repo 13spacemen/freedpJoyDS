@@ -1,4 +1,4 @@
-# how grit turns the PNGs into the program's pictures (nds-examples, 16bit_color_bmp, does the same)
+# how grit turns the pictures into 16-bit bitmaps
 
 # a 16-bit bitmap
 -gb
@@ -6,3 +6,6 @@
 
 # no transparent colour: the opaque bit is set in every pixel
 -gT!
+
+# halfwords
+-gu16

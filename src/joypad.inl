@@ -329,8 +329,7 @@ inline void Net::connectWifi()
       show("connect access point");
       uint ip = Wifi_GetIP();
       sprintf(ipText, "%d.%d.%d.%d", ip & 0xff, ip >> 8 & 0xff, ip >> 16 & 0xff, ip >> 24 & 0xff);
-      u8 mac[6];
-      Wifi_GetData(0, 6, mac);
+      const u8 *mac = g_envExtraInfo->wlmgr_macaddr;
       sprintf(macText, "%x:%x:%x:%x:%x:%x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     }
   }

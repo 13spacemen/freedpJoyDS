@@ -158,7 +158,7 @@ inline KeyPad::KeyPad(u8 x0, u8 x1, u8 y0, u8 y1) : Widget(x0, x1, y0, y1)
 
 // a vowel or tone mark that stands higher when it is alone on a key
 static inline bool isAbove(u8 c) { if (c == 0xD1 || (c >= 0xD4 && c <= 0xD7) || (c >= 0xE7 && c <= 0xEC)) return true; return false; }
-#define PIECE(dx, i) drawCharOver(*this, (u8)(x + (dx)), row, i, keycapsFont, fg, bg, underline)
+#define PIECE(dx, i) drawCharOver(*this, (u8)(x + (dx)), row, i, keycapsTiles, fg, bg, underline)
 // draws one row of keys
 inline void KeyPad::drawKeyRow(Key *keys, u8 n, u8 row, u16 ink)
 {
@@ -168,17 +168,17 @@ inline void KeyPad::drawKeyRow(Key *keys, u8 n, u8 row, u16 ink)
     u8 x = tx0 + keys[i].x;
     yOff = 1;
     if (keys[i].special == 1) {
-      if (keys[i].c == 0) { PIECE(0, 1); PIECE(1, 0x12); PIECE(2, 0x23); }
-      else if (keys[i].c == 1) { PIECE(0, 0x34); PIECE(1, 0x45); }
-      else if (keys[i].c == 2) { PIECE(0, 0x56); PIECE(1, 0x67); PIECE(2, 0x78); PIECE(3, 0x89); }
-      else if (keys[i].c == 3) { PIECE(0, 0x9a); PIECE(1, 0xab); }
-      else if (keys[i].c == 4) { PIECE(4, 0xef); PIECE(5, 0x100); PIECE(6, 0x111); }
-      else if (keys[i].c == 5) { PIECE(0, 0x122); PIECE(1, 0x133); }
-      else if (keys[i].c == 6) { PIECE(0, 0xcd); PIECE(1, 0xde); }
-      else if (keys[i].c == 7) { PIECE(0, 0x144); PIECE(1, 0x155); PIECE(2, 0x166); }
-      else if (keys[i].c == 9) { PIECE(0, 0x1bb); PIECE(1, 0x1cc); }
-      else if (keys[i].c == 10) { PIECE(0, 0x177); PIECE(1, 0x188); }
-      else if (keys[i].c == 11) { PIECE(0, 0x199); PIECE(1, 0x1aa); }
+      if (keys[i].c == 0) { PIECE(0, 0); PIECE(1, 1); PIECE(2, 2); }
+      else if (keys[i].c == 1) { PIECE(0, 3); PIECE(1, 4); }
+      else if (keys[i].c == 2) { PIECE(0, 5); PIECE(1, 6); PIECE(2, 7); PIECE(3, 8); }
+      else if (keys[i].c == 3) { PIECE(0, 9); PIECE(1, 10); }
+      else if (keys[i].c == 4) { PIECE(4, 14); PIECE(5, 15); PIECE(6, 16); }
+      else if (keys[i].c == 5) { PIECE(0, 17); PIECE(1, 18); }
+      else if (keys[i].c == 6) { PIECE(0, 12); PIECE(1, 13); }
+      else if (keys[i].c == 7) { PIECE(0, 19); PIECE(1, 20); PIECE(2, 21); }
+      else if (keys[i].c == 9) { PIECE(0, 26); PIECE(1, 27); }
+      else if (keys[i].c == 10) { PIECE(0, 22); PIECE(1, 23); }
+      else if (keys[i].c == 11) { PIECE(0, 24); PIECE(1, 25); }
     }
     else {
       u8 c;

@@ -339,12 +339,12 @@ int nitroFSOpen(struct _reent *r, void *fileStruct, const char *path, int flags,
     return (-1); //teh fail
 }
 
-int nitroFSClose(struct _reent *r, int fd)
+int nitroFSClose(struct _reent *r, void *fd)
 {
     return (0);
 }
 
-int nitroFSRead(struct _reent *r, int fd, char *ptr, int len)
+ssize_t nitroFSRead(struct _reent *r, void *fd, char *ptr, size_t len)
 {
     struct nitroFSStruct *fatStruct = (struct nitroFSStruct *)fd;
     unsigned int *npos = &fatStruct->pos;
@@ -355,7 +355,7 @@ int nitroFSRead(struct _reent *r, int fd, char *ptr, int len)
     return (nitroSubRead(npos, ptr, len));
 }
 
-int nitroFSSeek(struct _reent *r, int fd, int pos, int dir)
+off_t nitroFSSeek(struct _reent *r, void *fd, off_t pos, int dir)
 {
     //need check for eof here...
     struct nitroFSStruct *fatStruct = (struct nitroFSStruct *)fd;
@@ -370,7 +370,7 @@ int nitroFSSeek(struct _reent *r, int fd, int pos, int dir)
     return (*npos - fatStruct->start);
 }
 
-int nitroFSFstat(struct _reent *r, int fd, struct stat *st)
+int nitroFSFstat(struct _reent *r, void *fd, struct stat *st)
 {
     struct nitroFSStruct *fatStruct = (struct nitroFSStruct *)fd;
     memset(st, 0, sizeof(*st));

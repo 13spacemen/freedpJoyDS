@@ -5,8 +5,8 @@ inline void Widget::caretGlyph(u8 x, u8 y, uint ch)
 {
   u16 fg = this->fg;
   bool under = underline;
-  font = latinFont;
-  drawCharOver(*this, x, y, ch, font, fg, 0x14A5, under);
+  font = latinTiles;
+  drawCharOver(*this, x, y, ch - 0x20, font, fg, 0x14A5, under);
 }
 inline void Widget::drawCaret()
 {
@@ -18,16 +18,16 @@ inline void Widget::drawCaret()
   drawLine((bx1 - 10) * 8, by1 * 16, (bx1 - 10) * 8, by1 * 16 + 15, 0);
   drawLine((bx1 - 6) * 8, by1 * 16, (bx1 - 6) * 8, by1 * 16 + 15, 0);
   drawLine((bx1 - 5) * 8, by1 * 16, (bx1 - 5) * 8, by1 * 16 + 15, 0);
-  caretGlyph(bx1 - 10, by1, 1);
-  caretGlyph(bx1 - 9, by1, 0x540);
-  caretGlyph(bx1 - 8, by1, 0x4FC);
-  caretGlyph(bx1 - 7, by1, 1);
-  caretGlyph(bx1 - 5, by1, 0x474);
-  caretGlyph(bx1 - 4, by1, 0x452);
-  caretGlyph(bx1 - 3, by1, 0x52F);
-  caretGlyph(bx1 - 2, by1, 0x474);
-  caretGlyph(bx1 - 1, by1, 0x496);
-  caretGlyph(bx1, by1, 0x50D);
+  caretGlyph(bx1 - 10, by1, ' ');
+  caretGlyph(bx1 - 9, by1, 'o');
+  caretGlyph(bx1 - 8, by1, 'k');
+  caretGlyph(bx1 - 7, by1, ' ');
+  caretGlyph(bx1 - 5, by1, 'c');
+  caretGlyph(bx1 - 4, by1, 'a');
+  caretGlyph(bx1 - 3, by1, 'n');
+  caretGlyph(bx1 - 2, by1, 'c');
+  caretGlyph(bx1 - 1, by1, 'e');
+  caretGlyph(bx1, by1, 'l');
 }
 
 inline void ScrollBar::setPos(int p)
@@ -77,8 +77,8 @@ inline void ScrollBar::draw()
     bool mix = false;
     short x0 = tx0 * 8 + 2, x1 = tx0 * 8 + 5, y0 = thumb - 1, y1 = thumb + 2;
     fillRect(this, &mix, x0, x1, y0, y1, 0);
-    drawChar(*this, tx0, ty0, 0x12, symbolsFont, 0x3def, 0x7fff, false);
-    drawChar(*this, tx0, ty1, 1, symbolsFont, 0x3def, 0x7fff, false);
+    drawChar(*this, tx0, ty0, 1, symbolsTiles, 0x3def, 0x7fff, false);
+    drawChar(*this, tx0, ty1, 0, symbolsTiles, 0x3def, 0x7fff, false);
     drawColumn(this, tx0 * 8, ty0 * 16 + 1, ty1 * 16 + 14, frameColor);
     drawColumn(this, tx0 * 8 + 7, ty0 * 16 + 1, ty1 * 16 + 14, frameColor);
     drawRow(this, ty0 * 16, tx0 * 8 + 1, tx0 * 8 + 6, frameColor);

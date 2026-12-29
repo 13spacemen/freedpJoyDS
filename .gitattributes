@@ -2,5 +2,3 @@
 third_party/** -text
 *.png binary
 *.bmp binary
-*.a binary
-*.elf binary
