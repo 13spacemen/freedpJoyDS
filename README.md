@@ -11,10 +11,8 @@ This is an unofficial reconstruction, not the author's own source.
 
 | Branch | Contents |
 |---|---|
-| [`master`](../../tree/master) | The source for further development. One compiler builds everything. The result is not the released file, and it will move away from it as the program changes. |
-| **`bitperfect`** (this branch) | Kept as the reference. It builds the released file bit for bit (SHA-1 `31b40ceb272228dbd74b77d50a0e12cb0c308d11`), which takes four compilers. |
-
-Only changes that keep that SHA-1 belong on this branch, such as documentation or a clearer wording of the same code.
+| **`master`** (this branch) | The source for further development. One compiler builds everything. The result is not the released file, and it will move away from it as the program changes. |
+| [`bitperfect`](../../tree/bitperfect) | Kept as the reference. It builds the released file bit for bit (SHA-1 `31b40ceb272228dbd74b77d50a0e12cb0c308d11`), which takes four compilers. |
 
 ## What it does
 
@@ -28,42 +26,24 @@ The server that runs on the PC is a separate program by the same author and not 
 
 ## Building
 
-You need Windows and [Python](https://www.python.org/) 3, and [Git](https://git-scm.com/) with Git Bash. The libraries are in the repository; the four
-compilers of the release are not ([docs/exact-match.md](docs/exact-match.md) says why it takes four). If you only want to build the
-program, the branch `master` needs one.
+You need Windows and [Python](https://www.python.org/) 3. The libraries are in the repository; the compiler is not.
 
-1. Clone this repository and check out this branch: `git checkout bitperfect`.
-2. Download these files. The makers of devkitARM no longer offer these versions; the links lead to an archive that keeps them.
+1. Clone this repository.
+2. Download [`devkitARM_r45-win32.exe`](https://wii.leseratte10.de/devkitPro/devkitARM/r45%20%282015%29/) (18 MB). Its makers no longer offer this version; the link leads to an
+   archive that keeps it.
+3. In the repository's folder, unpack it into `toolchain`. It is a self-extracting archive, and Windows' own `tar` can open it:
 
-   | File | What it is | SHA-256 |
-   |---|---|---|
-   | [`devkitARM_r45-win32.exe`](https://wii.leseratte10.de/devkitPro/devkitARM/r45%20%282015%29/) | the compiler of the program | `dac5d1c66eccacdba7c01817c3870cf9bd14396a6807689812ad1cec36039c11` |
-   | [`devkitARM_r34-win32.exe`](https://wii.leseratte10.de/devkitPro/devkitARM/r34%20%282011%29/) | the compiler of zlib and nitrofs | `1fcd59d869081f3253fbbd77c25bffccd82f7e1a740fee0da62d03583b013276` |
-   | [`devkitARM_r26-win32.exe`](https://wii.leseratte10.de/devkitPro/devkitARM/r26%20%282009%29/) | headers and driver for Tremor's compiler | `122ccf4091f506b77158f0695d20f85e4dc1505853b3f6dee1942f9c291785fa` |
-   | [`gcc-core-4.4.2.tar.bz2`](https://ftp.gnu.org/gnu/gcc/gcc-4.4.2/) | Tremor's compiler, as source | `d5f354fb02663ec3f07d31588f072b9418e9ed798e173d17b90ae295d6d88f0d` |
-   | [`gmp-4.3.2.tar.bz2`](https://ftp.gnu.org/gnu/gmp/) | needed to build it | `936162c0312886c21581002b79932829aa048cfaf9937c6265aeaa14f1cd1775` |
-   | [`mpfr-2.4.2.tar.bz2`](https://ftp.gnu.org/gnu/mpfr/) | needed to build it | `c7e75a08a8d49d2082e4caee1591a05d11b9d5627514e678f02d66a124bcf2ba` |
-   | [`w64devkit-x86-2.12.1.7z.exe`](https://github.com/skeeto/w64devkit/releases/tag/v2.12.1) | the Windows compiler that builds it | `58deaaa79fea67fea6ee87e3af4bd10bf82d185980acb9ec2477d3bb3a81df9e` |
+       mkdir toolchain
+       tar -xf %USERPROFILE%\Downloads\devkitARM_r45-win32.exe -C toolchain
 
-3. In the repository's folder, unpack the four `.exe` files into `toolchain`. They are self-extracting archives, and Windows' own `tar`
-   can open them. In the Command Prompt:
-
-       mkdir toolchain\r45 toolchain\r34 toolchain\r26
-       tar -xf %USERPROFILE%\Downloads\devkitARM_r45-win32.exe -C toolchain\r45
-       tar -xf %USERPROFILE%\Downloads\devkitARM_r34-win32.exe -C toolchain\r34
-       tar -xf %USERPROFILE%\Downloads\devkitARM_r26-win32.exe -C toolchain\r26
-       tar -xf %USERPROFILE%\Downloads\w64devkit-x86-2.12.1.7z.exe -C toolchain
-
-4. Build GCC 4.4.2 in Git Bash. This is needed once and takes about 15 minutes or more.
-
-       sh scripts/build_gcc442.sh ~/Downloads
-
-5. Build. The result is `out\edpJoyDS.nds`; the build fails if it is not the released file.
+4. Build. The result is `out\edpJoyDS.nds`.
 
        python build.py
 
-`python build.py --clean` removes `build/` and `out/`. To keep the compilers elsewhere, set the environment variable `EDPJOY_TOOLCHAIN`
-to the folder that stands for `toolchain`.
+The commands are for the Command Prompt. `python build.py --clean` removes `build/` and `out/`. To keep the compiler elsewhere, set the
+environment variable `EDPJOY_TOOLCHAIN` to the folder that has `devkitARM` in it.
+
+The SHA-256 of the download is `dac5d1c66eccacdba7c01817c3870cf9bd14396a6807689812ad1cec36039c11`. The build has not been tried on a DS yet.
 
 ## Running
 
@@ -93,14 +73,15 @@ The dictionary and the sounds are not included here. The author's site is <https
 | `gfx/` | pictures and fonts as PNG; the build converts them. To change one, edit the PNG. `gfx/unused/` is in the program but never shown |
 | `third_party/` | the libraries: zlib 1.2.5 and Tremor (low memory branch) as source; libnds 1.5.10, dswifi 0.3.17, libfat 1.0.14 and default_arm7 0.5.27 as devkitPro released them, without the parts that are not needed |
 | `build.py`, `scripts/` | the build |
-| `docs/` | the network protocol; the exact build and the odd places in the source |
+| `docs/` | the network protocol |
 
 ## About the source
 
 The names of functions and variables are ours; the texts on the screen are the author's.
 
-Some code looks odd because the compiler has to make the same decisions as it did for the release. Such places are marked
-`STAND-IN`, and [docs/exact-match.md](docs/exact-match.md) explains them. Leave them as they are on this branch.
+Some code still looks odd. It was needed to reproduce the released file and is not needed here, so it can be simplified: code
+marked `STAND-IN`, second names of functions that end in `_ool`, and hints such as `noinline`. The `bitperfect` branch explains
+them in [docs/exact-match.md](../../blob/bitperfect/docs/exact-match.md).
 
 ## Credits and licence
 

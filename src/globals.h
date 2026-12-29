@@ -3,7 +3,7 @@
 #pragma once
 #include <nds.h>
 // NO_BODY: the compiler writes no copy of its own of this helper and puts it in place at every call.
-// ROM_BODY: the compiler keeps the body, also where it sees no call. Both are explained in docs/exact-match.md.
+// ROM_BODY: the compiler keeps the body, also where it sees no call. Both are explained in docs/exact-match.md on the branch bitperfect.
 #define ROM_BODY __attribute__((used))
 #define NO_BODY __attribute__((gnu_inline))
 bool soundFlag0;               // set/cleared around sound playback

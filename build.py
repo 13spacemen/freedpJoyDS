@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Builds edpJoyDS 0.7.1 from source, bit for bit as it was released: out/edpJoyDS.nds
+"""Builds edpJoyDS from source: out/edpJoyDS.nds
 
-usage: python build.py            fails if the result is not the released file
+usage: python build.py
        python build.py --clean    removes build/ and out/
 
-The compilers are looked for in toolchain/, or where the environment variable EDPJOY_TOOLCHAIN points. README.md says how to get them.
+The compiler is looked for in toolchain/, or where the environment variable EDPJOY_TOOLCHAIN points. README.md says how to get it.
 """
-import hashlib, os, shutil, subprocess, sys
+import os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -15,18 +15,16 @@ import gfx
 
 TOOLS = os.path.abspath(os.environ.get("EDPJOY_TOOLCHAIN") or os.path.join(ROOT, "toolchain"))
 EXE = ".exe" if os.name == "nt" else ""
-BIN = os.path.join(TOOLS, "r45", "devkitARM", "bin")
+BIN = os.path.join(TOOLS, "devkitARM", "bin")
 LIBRARIES = os.path.join(ROOT, "third_party")
 SRC, ZLIB, TREMOR = os.path.join(ROOT, "src"), os.path.join(LIBRARIES, "zlib"), os.path.join(LIBRARIES, "tremor")
 
-RELEASE_SHA1 = "31b40ceb272228dbd74b77d50a0e12cb0c308d11"      # edpJoyDs071.nds
-TITLE = "edpJoyDS 0.7.1;edicpop@gmail.com;edicpop.blogspot.com"  # what the DS menu shows, as in the release
+TITLE = "edpJoyDS 0.7.1;edicpop@gmail.com;edicpop.blogspot.com"  # what the DS menu shows
 
 INCLUDES = ["-I" + os.path.join(LIBRARIES, name, "include") for name in ("libnds", "dswifi", "libfat")]
 ARM9 = "-march=armv5te -mtune=arm946e-s -fomit-frame-pointer -ffast-math -mthumb -mthumb-interwork -DARM9 -w".split()
 APP_FLAGS = ["-O3", *ARM9, "-fno-rtti", "-fno-exceptions"]
 TREMOR_FLAGS = "-O2 -mthumb-interwork -D_ARM_ASSEM_ -fsigned-char".split()
-# in the order of each library's own makefile: the linker takes them in that order
 ZLIB_FILES = "adler32 compress crc32 deflate gzclose gzlib gzread gzwrite infback inffast inflate inftrees trees uncompr zutil".split()
 TREMOR_FILES = "mdct dsp info misc floor1 floor0 vorbisfile res012 mapping0 codebook framing bitwise floor_lookup".split()
 
@@ -51,11 +49,7 @@ def build():
     out = os.path.join(ROOT, "build")
     objects = lambda *p: os.path.join(out, *p)
     need(tool("arm-none-eabi-g++"), tool("grit"), tool("ndstool"))
-    # the libraries of the release were built with older compilers than the program (docs/exact-match.md)
-    r34, r26 = (os.path.join(TOOLS, r, "devkitARM", "bin", "arm-eabi-gcc" + EXE) for r in ("r34", "r26"))
-    cc1 = os.path.join(TOOLS, "gcc442")
-    need(r34, r26, os.path.join(cc1, "cc1" + EXE))
-    tremor_compiler = [r26, "-B" + cc1.replace("\\", "/") + "/"]
+    gcc = tool("arm-none-eabi-gcc")
     for d in ("zlib", "tremor", "gfx"):
         os.makedirs(objects(d), exist_ok=True)
 
@@ -63,9 +57,9 @@ def build():
         gfx.convert(os.path.join(ROOT, "gfx"), objects("gfx"), tool("grit"), pool.map)
         jobs = [[tool("arm-none-eabi-g++"), *APP_FLAGS, *INCLUDES, "-I" + SRC, "-I" + out, "-I" + ZLIB, "-I" + TREMOR,
                  "-c", os.path.join(SRC, "main.cpp"), "-o", objects("main.o")],
-                [r34, "-O3", *ARM9, *INCLUDES, "-I" + SRC, "-c", os.path.join(SRC, "nitrofs.c"), "-o", objects("nitrofs.o")]]
-        jobs += [[r34, "-O3", "-mthumb-interwork", "-I" + ZLIB, "-c", os.path.join(ZLIB, f + ".c"), "-o", objects("zlib", f + ".o")] for f in ZLIB_FILES]
-        jobs += [[*tremor_compiler, *TREMOR_FLAGS, "-I" + TREMOR, "-c", os.path.join(TREMOR, f + ".c"), "-o", objects("tremor", f + ".o")] for f in TREMOR_FILES]
+                [gcc, "-O3", *ARM9, *INCLUDES, "-I" + SRC, "-c", os.path.join(SRC, "nitrofs.c"), "-o", objects("nitrofs.o")]]
+        jobs += [[gcc, "-O3", "-mthumb-interwork", "-I" + ZLIB, "-c", os.path.join(ZLIB, f + ".c"), "-o", objects("zlib", f + ".o")] for f in ZLIB_FILES]
+        jobs += [[gcc, *TREMOR_FLAGS, "-I" + TREMOR, "-c", os.path.join(TREMOR, f + ".c"), "-o", objects("tremor", f + ".o")] for f in TREMOR_FILES]
         list(pool.map(lambda job: run(*job), jobs))
 
     for library, folder, files in (("libz.a", "zlib", ZLIB_FILES), ("libvorbisidec.a", "tremor", TREMOR_FILES)):
@@ -80,10 +74,7 @@ def build():
     os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
     nds = os.path.join(ROOT, "out", "edpJoyDS.nds")
     run(tool("ndstool"), "-c", nds, "-9", objects("edpJoyDS.arm9"), "-r9", "0x2000000", "-e9", "0x2000000", "-7", os.path.join(LIBRARIES, "default_arm7", "default.elf"), "-b", "gfx/banner.bmp", TITLE)
-    sha1 = hashlib.sha1(open(nds, "rb").read()).hexdigest()
-    same = sha1 == RELEASE_SHA1
-    print(f"out/edpJoyDS.nds, {os.path.getsize(nds):,} bytes, SHA-1 {sha1}: {'identical to' if same else 'NOT identical to'} the released 0.7.1")
-    return 0 if same else 1
+    print(f"out/edpJoyDS.nds, {os.path.getsize(nds):,} bytes")
 
 
 if __name__ == "__main__":
@@ -94,4 +85,4 @@ if __name__ == "__main__":
         for d in ("build", "out"):
             shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
         sys.exit(0)
-    sys.exit(build())
+    build()
