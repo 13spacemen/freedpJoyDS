@@ -1,7 +1,7 @@
 # The network protocol of edpJoy
 
 How edpJoyDS 0.7.1 talks to an edpJoy server, so that a server or a client can be written from this page. The DS side is read from the source
-(`src/joypad.inl`, `src/network.inl`). The server side was read in one program only, `edpJoyRPI062_noX11` 0.6.2 for the Raspberry Pi;
+(`src/joypad_page.cpp`, `src/net.cpp`). The server side was read in one program only, `edpJoyRPI062_noX11` 0.6.2 for the Raspberry Pi;
 what is known from there is marked **RPi**. The Windows, Debian, Mac and Android servers were not looked at.
 
 ## Connection

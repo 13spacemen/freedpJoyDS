@@ -1,73 +1,39 @@
-// Input recorder ("rec." / "stop" label), locally to a file or remotely via the server.
+// Records the button packets in a file and plays them back.
 #pragma once
+#include <nds.h>
 #include <stdio.h>
-#include "network.h"
-#include "controls.h"
-#include "globals.h"
-class Rec {
+#include "label.h"
+#include "net.h"
+
+class Recorder {
 public:
-    const char *name;
-    char *input = 0;           // current 3-u8 input packet
-    int frame = 0;             // frame counter
-    bool changed = false;      // input changed since last record write
-    bool unusedFlag;
-    char file[0x2e - 0x0e];    // the recording's file name
-    char cmd[4] = {};          // TCP command to the server
-    int unusedInt;
-    int nextFrame = 0;         // frame of the next recorded packet
-    int dots = 0;              // "rec." / "rec.." / "rec..." animation step
-    FILE *fp = 0;
-    Net *net = 0;
-    Label *activity = 0;
-    Label *label = 0;
-    char unusedBytes1;
-    bool remote = false;
-    char unusedBytes2[10];
-    u8 unusedCount;
-    char unusedBytes3[3];
-    bool recording = false;
-    bool playing = false;
+  Recorder(int number, Net *net, Label *label);
 
-    Rec(const char *name, Net *net, Label *activity, Label *label)
-    {
-      this->name = name;
-      frame = 0;
-      dots = 0;
-      unusedFlag = false;
-      changed = false;
-      unusedCount = 10;
-      this->net = net;
-      this->activity = activity;
-      this->label = label;
-      file[0] = 0;
-      strcat(file, "/edicpop");
-      strcat(file, "/record");
-      strcat(file, this->name);
-      strcat(file, ".dat");
-    }
+  void record();
+  void stopRecording();
+  void play();
+  void stopPlaying();
+  bool isRecording() { return recording; }
+  bool isPlaying() { return playing; }
 
-    void show(const char *s)
-    {
-        label->putText(s);
-        label->draw();
-    }
+  void buttonsSent(const u8 *buttons);     // gives it the buttons to record
+  void tick();                             // once a frame
 
-    void closeFile()
-    {
-        if (fp) fclose(fp);
-        fp = 0;
-    }
+private:
+  static const int PacketSize = 3;         // START and SELECT with the cross (byte 3) are not recorded
 
-    // the local half of stopPlay: close the file, show "stop", clear this player's flag.
-    void stopFile();
+  char path[0x20];
+  Net *net;
+  Label *label;              // "stop", "rec." or "play."
+  FILE *file = 0;
+  bool recording = false, playing = false;
+  bool changed = false;      // there is a packet to record
+  int frame = 0;
+  int nextFrame = 0;         // when `packet` is to be played
+  char packet[PacketSize];
+  int dots = 0;
 
-    inline void play();
-    inline void record();
-
-    inline void stopRecord();
-
-    void stopPlay();
-
-    // once a frame: writes changed input, or replays recorded input
-    void tick();
+  bool readPacket();
+  void showProgress(const char *what);
+  void stop();
 };

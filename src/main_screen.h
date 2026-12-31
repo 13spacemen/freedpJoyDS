@@ -1,44 +1,43 @@
-// The top screen, the program and the dictionary of the DS.
+// The start page; it owns the other pages and switches between them.
 #pragma once
-#include "controls.h"
+#include "dictionary_page.h"
+#include "icon_bar.h"
+#include "joypad_page.h"
+#include "reader_page.h"
 
-// The top screen: reads the settings, builds the other pages, and saves the settings at the end.
+// The three pictures of the start page.
+class PageIcons : public Widget {
+public:
+  enum Icon { None = -1, Reader, Dictionary, Joypad };
+
+  PageIcons(u8 x0, u8 x1, u8 y0, u8 y1);
+  void show();
+  int tappedIcon();
+};
+
 class MainScreen : public Widget {
 public:
-    MainScreen();
-    ~MainScreen() { saveSettings(); }
-    virtual void goHome();
-    virtual void openPage(u8 p);
-    PageIcons *icons = 0;
-    IconBar *bar = 0;
-    AskBox *ask = 0;
-    u8 page = 0;               // 0 start, 1 and 11 network (the second after picking a file), 2 and 21 files
-    u8 tapped = 0;             // what was tapped in this frame: in the bar, then in the icons
-    ReaderPage *readerPage = 0;
-    DictionaryPage *dictionaryPage = 0;
-    JoypadPage *joypadPage = 0;
-    Label *title = 0, *log = 0, *about = 0;
-    inline void hideTop();
-    inline void showDictionary();
-    inline void fill(u8 p);    // the same
-    inline void setPage(u8 p);
-    inline void tick();
-    inline void showTapped();
-    inline void showPage(u8 p, const u16 *a, const u16 *b, const u16 *c);  // its work; the icons' images
-    void showStartPage();
-};
+  bool finished = false;     // the exit icon was tapped
 
-// the program: main has one
-class App : public MainScreen {
-public:
-    App() {}
-    virtual void goHome();
-    virtual void openPage(u8 p);
-};
+  MainScreen();
+  void tick();               // once a frame
+  bool isPlayingRecord() { return joypadPage->isPlayingRecord(); }
 
-// The DS has room for one dictionary, LEXiTRON English-Thai.
-class DsDictionary : public Dictionary {
-public:
-    DsDictionary() {}
-    virtual void openAll();
+  void showStartPage();
+  void showReader();
+  void readMeaning(const char *meaning, const char *word);   // in the reader
+  void showDictionary();
+  void showFoundWords();     // in the dictionary page
+
+private:
+  IconBar *bar;
+  PageIcons *icons;
+  Label *title, *about;
+  Label *log;                // on the top screen
+  ReaderPage *readerPage;
+  DictionaryPage *dictionaryPage;
+  JoypadPage *joypadPage;
+
+  void hideStartPage();
+  void clearHistory();
 };

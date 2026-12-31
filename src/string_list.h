@@ -1,66 +1,23 @@
-#pragma once
-#include "functions.h"
-
 // A list of short texts: files, directories, words.
-struct StringList {
-  short order = 0;           // how the text to add compares with the item (addWord)
-  bool found = false;
-  char unusedBytes1[9];
-  bool moveUp = false;       // a word that is there already goes to its place anew
-  char *item = 0;            // the one read last
+#pragma once
+#include "settings.h"
+
+class StringList {
+public:
+  StringStore store = {};
   bool newestFirst = false;  // or in alphabetical order
-  StringStore *store = 0;
-  char *joined = 0;          // the items as one text
-  StringList() { item = newText(0x400); joined = newText(0x400); store = new StringStore(); *item = *joined = 0; newestFirst = false; moveUp = false; found = false; }
-  void clear() { store->used = 0; store->count = 0; store->text[0] = 0; *joined = 0; }
-  char *get(int i)
-  {
-    int pos = store->starts[i];
-    int j = 0;
-    while (store->text[pos] != '\n' && j < 0x80) { item[j] = store->text[pos]; pos++; j++; }
-    item[j] = 0;
-    return item;
-  }
-  char *join()
-  {
-    *joined = 0;
-    for (int i = 0; i < store->count; i++) {
-      get(i);
-      appendText(joined, 0x400, item);
-      appendText(joined, 0x400, "\n");
-    }
-    return joined;
-  }
-  char *join(const char *prefix)
-  {
-    *joined = 0;
-    for (int i = 0; i < store->count; i++) {
-      get(i);
-      appendText(joined, 0x400, prefix);
-      appendText(joined, 0x400, item);
-      appendText(joined, 0x400, "\n");
-    }
-    return joined;
-  }
-  void remove(int i)
-  {
-    int from = store->starts[i];
-    int end = from;
-    while (end < 0x400 && store->text[end] != '\n') end++;
-    int len = end - from + 1;
-    int j = end + 1, o = from;
-    while (j < 0x400 && j < ::strlen(store->text)) { store->text[o] = store->text[j]; j++; o++; }
-    store->text[o] = 0;
-    for (int k = i; k < store->count - 1; k++) store->starts[k] = store->starts[k + 1];
-    store->count--;
-    for (int k = 0; k < store->count; k++) if (store->starts[k] > from) store->starts[k] -= len;
-  }
-  int freeSlot()
-  {
-    int k = -1;
-    int i = 0;
-    while (i < store->count && k == -1) { if (store->starts[i] == 0) k = i; i++; }
-    return k;
-  }
-    inline void addWord(const char *word);
+  bool moveUp = false;       // a word that is already in the list goes to its new place
+
+  void add(const char *word);
+  void clear() { store.clear(); }
+  const char *join(const char *prefix = "");   // all items as one text, a line each
+
+private:
+  char item[0x81] = {};      // the one read last
+  char joined[0x401] = {};
+  bool found = false;
+
+  const char *get(int i);
+  void remove(int i);
+  int oldest();
 };

@@ -53,13 +53,13 @@ The dictionary and the sounds are not included here. The author's site is <https
 
 | Path | Contents |
 |---|---|
-| `src/main.cpp` | `main` and what happens in a frame; it includes the rest, as the program is one translation unit |
-| `src/main_screen.*`, `pages.inl`, `pages_input.inl` | the start page, how the pages are built, what a tap does |
-| `src/joypad.*`, `network.*`, `recorder.h` | the controller: input, packets, recording |
-| `src/reader.inl`, `text_view.inl` | the text reader and its file browser |
-| `src/dictionary.*`, `translate.inl`, `string_list.h`, `speech.inl` | looking up words, their history, speaking them |
-| `src/widget.*`, `controls.h`, `label.inl`, `icon_bar.inl`, `keyboard.inl` | what the pages are made of |
-| `src/drawing.inl`, `widget_scroll.inl`, `label_show.inl`, `touch.inl` | drawing, scrolling, the pen |
+| `src/main.cpp` | `main`: the screens' setup, the main loop, going to sleep |
+| `src/main_screen.*` | the start page; it switches between the pages |
+| `src/joypad_page.*`, `net.*`, `recorder.*` | the controller: input and packets, the connections, recording |
+| `src/reader_page.*`, `file_browser.*`, `text_view.*` | the text reader, choosing a file, showing it |
+| `src/dictionary_page.*`, `dictionary.*`, `voice.*` | the page of the dictionary, looking words up, speaking them |
+| `src/widget.*`, `label.*`, `word_list.*`, `icon_bar.*`, `key_pad.*`, `ask_box.*`, `scroll_bar.*`, `selection.*` | what the pages are made of, one class per file |
+| `src/input.*`, `settings.*`, `string_list.*`, `text.*` | the pen, the settings file, lists of words, helpers for strings |
 | `src/nitrofs.*` | eris's file system driver, v0.8, for the sound files |
 | `gfx/` | pictures and fonts as PNG; the build converts them with grit. To change one, edit the PNG. The program does not use what is in `gfx/unused/` |
 | `third_party/` | zlib 1.2.5 and Tremor (low memory branch), as source |
@@ -68,7 +68,8 @@ The dictionary and the sounds are not included here. The author's site is <https
 
 ## About the source
 
-The names of functions and variables are ours; the texts on the screen are the author's.
+The names and the structure of the code are ours; the texts on the screen are the author's. For the code as the released program has it, see
+[`bitperfect`](../../tree/bitperfect).
 
 ## Credits and licence
 
